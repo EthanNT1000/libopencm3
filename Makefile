@@ -16,8 +16,8 @@
 ## You should have received a copy of the GNU Lesser General Public License
 ## along with this library.  If not, see <http://www.gnu.org/licenses/>.
 ##
-
-PREFIX		?= arm-none-eabi-
+TOOLCHAIN	= ../toolchains/linux/gcc-arm-none-eabi-10.3-2021.10/bin/arm-none-eabi-
+PREFIX		?= $(abspath $(TOOLCHAIN))
 
 STYLECHECK      := scripts/checkpatch.pl
 STYLECHECKFLAGS := --no-tree -f --terse --mailback
