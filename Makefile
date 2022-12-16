@@ -16,7 +16,12 @@
 ## You should have received a copy of the GNU Lesser General Public License
 ## along with this library.  If not, see <http://www.gnu.org/licenses/>.
 ##
+ifeq ($(OS), Windows_NT)
+TOOLCHAIN	= ../toolchains/windows/gcc-arm-none-eabi-10.3-2021.10/bin/arm-none-eabi-
+else
 TOOLCHAIN	= ../toolchains/linux/gcc-arm-none-eabi-10.3-2021.10/bin/arm-none-eabi-
+endif
+
 PREFIX		?= $(abspath $(TOOLCHAIN))
 
 STYLECHECK      := scripts/checkpatch.pl
