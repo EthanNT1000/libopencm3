@@ -142,7 +142,7 @@ LGPL License Terms @ref lgpl_license
 #define ADC_CR2_JEXTSEL_TIM1_TRGO2	(0x8 << 16)
 #define ADC_CR2_JEXTSEL_TIM8_TRGO	(0x9 << 16)
 #define ADC_CR2_JEXTSEL_TIM8_TRGO2	(0xA << 16)
-#define ADC_CR2_JEXTSEL_TIM3_cc3	(0xB << 16)
+#define ADC_CR2_JEXTSEL_TIM3_CC3	(0xB << 16)
 #define ADC_CR2_JEXTSEL_TIM5_TRGO	(0xC << 16)
 #define ADC_CR2_JEXTSEL_TIM3_CC1	(0xD << 16)
 #define ADC_CR2_JEXTSEL_TIM6_TRGO	(0xE << 16)
