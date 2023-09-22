@@ -359,7 +359,7 @@ void i2c_disable_txdma(uint32_t i2c)
  * @param r destination buffer to read into
  * @param rn number of bytes to read (r should be at least this long)
  */
-void i2c_transfer7(uint32_t i2c, uint8_t addr, const uint8_t *w, size_t wn, uint8_t *r, size_t rn)
+bool i2c_transfer7(uint32_t i2c, uint8_t addr, const uint8_t *w, size_t wn, uint8_t *r, size_t rn, uint32_t* retryCycle)
 {
 	/*  waiting for busy is unnecessary. read the RM */
 	if (wn) {
@@ -379,7 +379,16 @@ void i2c_transfer7(uint32_t i2c, uint8_t addr, const uint8_t *w, size_t wn, uint
 				if (i2c_transmit_int_status(i2c)) {
 					wait = false;
 				}
-				while (i2c_nack(i2c)); /* FIXME Some error */
+				if (retryCycle == NULL)
+					while (i2c_nack(i2c)); /* FIXME Some error */
+				else {
+					uint32_t tick = 0;
+					while (i2c_nack(i2c)) {
+						tick++;
+						if (tick > *retryCycle)
+							return false;
+					}
+				}
 			}
 			i2c_send_data(i2c, *w++);
 		}
@@ -387,7 +396,16 @@ void i2c_transfer7(uint32_t i2c, uint8_t addr, const uint8_t *w, size_t wn, uint
 		 * RM implies it will stall until it can write out the later bits
 		 */
 		if (rn) {
-			while (!i2c_transfer_complete(i2c));
+			if (retryCycle == NULL)
+				while (!i2c_transfer_complete(i2c));
+			else {
+				uint32_t tick = 0;
+				while (!i2c_transfer_complete(i2c)) {
+					tick++;
+					if (tick > *retryCycle)
+						return false;
+				}
+			}
 		}
 	}
 
@@ -402,10 +420,20 @@ void i2c_transfer7(uint32_t i2c, uint8_t addr, const uint8_t *w, size_t wn, uint
 		i2c_enable_autoend(i2c);
 
 		for (size_t i = 0; i < rn; i++) {
-			while (i2c_received_data(i2c) == 0);
+			if (retryCycle == NULL)
+				while (i2c_received_data(i2c) == 0);
+			else {
+				uint32_t tick = 0;
+				while (i2c_received_data(i2c) == 0) {
+					tick++;
+					if (tick > *retryCycle)
+						return false;
+				}
+			}
 			r[i] = i2c_get_data(i2c);
 		}
 	}
+	return true;
 }
 
 
