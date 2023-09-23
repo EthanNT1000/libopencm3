@@ -397,6 +397,7 @@ void i2c_disable_txdma(uint32_t i2c)
  */
 bool i2c_transfer7(uint32_t i2c, uint8_t addr, const uint8_t *w, size_t wn, uint8_t *r, size_t rn, uint32_t* retryCycle)
 {
+	uint32_t tick = 0;
 	/*  waiting for busy is unnecessary. read the RM */
 	if (wn) {
 		i2c_set_7bit_address(i2c, addr);
@@ -415,10 +416,10 @@ bool i2c_transfer7(uint32_t i2c, uint8_t addr, const uint8_t *w, size_t wn, uint
 				if (i2c_transmit_int_status(i2c)) {
 					wait = false;
 				}
-				if (retryCycle == NULL)
+				if (retryCycle == NULL) {
 					while (i2c_nack(i2c)); /* FIXME Some error */
-				else {
-					uint32_t tick = 0;
+				} else {
+					tick = 0;
 					while (i2c_nack(i2c)) {
 						tick++;
 						if (tick > *retryCycle)
@@ -432,10 +433,10 @@ bool i2c_transfer7(uint32_t i2c, uint8_t addr, const uint8_t *w, size_t wn, uint
 		 * RM implies it will stall until it can write out the later bits
 		 */
 		if (rn) {
-			if (retryCycle == NULL)
+			if (retryCycle == NULL) {
 				while (!i2c_transfer_complete(i2c));
-			else {
-				uint32_t tick = 0;
+			} else {
+				tick = 0;
 				while (!i2c_transfer_complete(i2c)) {
 					tick++;
 					if (tick > *retryCycle)
@@ -456,10 +457,10 @@ bool i2c_transfer7(uint32_t i2c, uint8_t addr, const uint8_t *w, size_t wn, uint
 		i2c_enable_autoend(i2c);
 
 		for (size_t i = 0; i < rn; i++) {
-			if (retryCycle == NULL)
+			if (retryCycle == NULL) {
 				while (i2c_received_data(i2c) == 0);
-			else {
-				uint32_t tick = 0;
+			} else {
+				tick = 0;
 				while (i2c_received_data(i2c) == 0) {
 					tick++;
 					if (tick > *retryCycle)
