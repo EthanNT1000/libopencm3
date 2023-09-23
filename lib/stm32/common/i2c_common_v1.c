@@ -604,16 +604,22 @@ static bool i2c_read7_v1(uint32_t i2c, int addr, uint8_t* res, size_t n, uint32_
  * @param rn number of bytes to read (r should be at least this long)
  */
 bool i2c_transfer7(uint32_t i2c, uint8_t addr, const uint8_t* w, size_t wn, uint8_t* r, size_t rn, uint32_t* retryCycle) {
-	bool sucess = false;
 	if (wn) {
-		sucess = i2c_write7_v1(i2c, addr, w, wn, retryCycle);
+		if (!i2c_write7_v1(i2c, addr, w, wn, retryCycle)) {
+			i2c_send_stop(i2c);
+			return false;
+		}
+
 	}
 	if (rn) {
-		sucess = i2c_read7_v1(i2c, addr, r, rn, retryCycle);
+		if (!i2c_read7_v1(i2c, addr, r, rn, retryCycle)) {
+			i2c_send_stop(i2c);
+			return false;;
+		}
 	} else {
 		i2c_send_stop(i2c);
 	}
-	return sucess;
+	return true;
 }
 
 /**
