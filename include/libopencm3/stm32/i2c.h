@@ -20,7 +20,7 @@
 #include <libopencm3/cm3/common.h>
 #include <libopencm3/stm32/memorymap.h>
 
-#define I2C_UPDATE 20230923
+#define I2C_UPDATE_20230923
 
 #if defined(STM32F0)
 #       include <libopencm3/stm32/f0/i2c.h>
