@@ -433,13 +433,14 @@ void i2c_clear_dma_last_transfer(uint32_t i2c)
 
 static bool i2c_write7_v1(uint32_t i2c, int addr, const uint8_t* data, size_t n, uint32_t* retryCycle)
 {
-	if (retryCycle == NULL)
+	uint32_t wTick;
+	if (retryCycle == NULL) {
 		while ((I2C_SR2(i2c) & I2C_SR2_BUSY));
-	else {
-		uint32_t tick = 0;
+	} else {
+		wTick = 0;
 		while ((I2C_SR2(i2c) & I2C_SR2_BUSY)) {
-			tick++;
-			if (tick > *retryCycle)
+			wTick++;
+			if (wTick > *retryCycle)
 				return false;
 		}
 	}
@@ -447,17 +448,17 @@ static bool i2c_write7_v1(uint32_t i2c, int addr, const uint8_t* data, size_t n,
 	i2c_send_start(i2c);
 
 	/* Wait for the end of the start condition, master mode selected, and BUSY bit set */
-	if (retryCycle == NULL)
+	if (retryCycle == NULL) {
 		while (!((I2C_SR1(i2c) & I2C_SR1_SB)
 			&& (I2C_SR2(i2c) & I2C_SR2_MSL)
 			&& (I2C_SR2(i2c) & I2C_SR2_BUSY)));
-	else {
-		uint32_t tick = 0;
+	} else {
+		wTick = 0;
 		while (!((I2C_SR1(i2c) & I2C_SR1_SB)
 			&& (I2C_SR2(i2c) & I2C_SR2_MSL)
 			&& (I2C_SR2(i2c) & I2C_SR2_BUSY))) {
-			tick++;
-			if (tick > *retryCycle)
+			wTick++;
+			if (wTick > *retryCycle)
 				return false;
 		}
 	}
@@ -465,13 +466,13 @@ static bool i2c_write7_v1(uint32_t i2c, int addr, const uint8_t* data, size_t n,
 	i2c_send_7bit_address(i2c, addr, I2C_WRITE);
 
 	/* Waiting for address is transferred. */
-	if (retryCycle == NULL)
+	if (retryCycle == NULL) {
 		while (!(I2C_SR1(i2c) & I2C_SR1_ADDR));
-	else {
-		uint32_t tick = 0;
+	} else {
+		wTick = 0;
 		while (!(I2C_SR1(i2c) & I2C_SR1_ADDR)) {
-			tick++;
-			if (tick > *retryCycle)
+			wTick++;
+			if (wTick > *retryCycle)
 				return false;
 		}
 	}
@@ -481,13 +482,13 @@ static bool i2c_write7_v1(uint32_t i2c, int addr, const uint8_t* data, size_t n,
 
 	for (size_t i = 0; i < n; i++) {
 		i2c_send_data(i2c, data[i]);
-		if (retryCycle == NULL)
+		if (retryCycle == NULL) {
 			while (!(I2C_SR1(i2c) & (I2C_SR1_BTF)));
-		else {
-			uint32_t tick = 0;
+		} else {
+			wTick = 0;
 			while (!(I2C_SR1(i2c) & (I2C_SR1_BTF))) {
-				tick++;
-				if (tick > *retryCycle)
+				wTick++;
+				if (wTick > *retryCycle)
 					return false;
 			}
 		}
@@ -495,23 +496,24 @@ static bool i2c_write7_v1(uint32_t i2c, int addr, const uint8_t* data, size_t n,
 	return true;
 }
 
-static bool i2c_read7_v1(uint32_t i2c, int addr, uint8_t *res, size_t n, uint32_t* retryCycle)
+static bool i2c_read7_v1(uint32_t i2c, int addr, uint8_t* res, size_t n, uint32_t* retryCycle)
 {
+	uint32_t rTick;
 	i2c_send_start(i2c);
 	i2c_enable_ack(i2c);
 
 	/* Wait for the end of the start condition, master mode selected, and BUSY bit set */
-	if (retryCycle == NULL)
+	if (retryCycle == NULL) {
 		while (!((I2C_SR1(i2c) & I2C_SR1_SB)
 			&& (I2C_SR2(i2c) & I2C_SR2_MSL)
 			&& (I2C_SR2(i2c) & I2C_SR2_BUSY)));
-	else {
-		uint32_t tick = 0;
+	} else {
+		rTick = 0;
 		while (!((I2C_SR1(i2c) & I2C_SR1_SB)
 			&& (I2C_SR2(i2c) & I2C_SR2_MSL)
 			&& (I2C_SR2(i2c) & I2C_SR2_BUSY))) {
-			tick++;
-			if (tick > *retryCycle)
+			rTick++;
+			if (rTick > *retryCycle)
 				return false;
 		}
 	}
@@ -519,13 +521,13 @@ static bool i2c_read7_v1(uint32_t i2c, int addr, uint8_t *res, size_t n, uint32_
 	i2c_send_7bit_address(i2c, addr, I2C_READ);
 
 	/* Waiting for address is transferred. */
-	if (retryCycle == NULL)
+	if (retryCycle == NULL) {
 		while (!(I2C_SR1(i2c) & I2C_SR1_ADDR));
-	else {
-		uint32_t tick = 0;
+	} else {
+		rTick = 0;
 		while (!(I2C_SR1(i2c) & I2C_SR1_ADDR)) {
-			tick++;
-			if (tick > *retryCycle)
+			rTick++;
+			if (rTick > *retryCycle)
 				return false;
 		}
 	}
@@ -537,13 +539,13 @@ static bool i2c_read7_v1(uint32_t i2c, int addr, uint8_t *res, size_t n, uint32_
 		if (i == n - 1) {
 			i2c_disable_ack(i2c);
 		}
-		if (retryCycle == NULL)
+		if (retryCycle == NULL) {
 			while (!(I2C_SR1(i2c) & I2C_SR1_RxNE));
-		else {
-			uint32_t tick = 0;
+		} else {
+			rTick = 0;
 			while (!(I2C_SR1(i2c) & I2C_SR1_RxNE)) {
-				tick++;
-				if (tick > *retryCycle)
+				rTick++;
+				if (rTick > *retryCycle)
 					return false;
 			}
 		}
@@ -567,16 +569,17 @@ static bool i2c_read7_v1(uint32_t i2c, int addr, uint8_t *res, size_t n, uint32_
  * @param r destination buffer to read into
  * @param rn number of bytes to read (r should be at least this long)
  */
-bool i2c_transfer7(uint32_t i2c, uint8_t addr, const uint8_t *w, size_t wn, uint8_t *r, size_t rn, uint32_t* retryCycle) {
+bool i2c_transfer7(uint32_t i2c, uint8_t addr, const uint8_t* w, size_t wn, uint8_t* r, size_t rn, uint32_t* retryCycle) {
+	bool sucess = false;
 	if (wn) {
-		return i2c_write7_v1(i2c, addr, w, wn, retryCycle);
+		sucess = i2c_write7_v1(i2c, addr, w, wn, retryCycle);
 	}
 	if (rn) {
-		return i2c_read7_v1(i2c, addr, r, rn, retryCycle);
+		sucess = i2c_read7_v1(i2c, addr, r, rn, retryCycle);
 	} else {
 		i2c_send_stop(i2c);
-		return false;
 	}
+	return sucess;
 }
 
 /**
