@@ -22,7 +22,14 @@
 #include <libopencm3/stm32/i2c.h>
 #include <libopencm3/stm32/rcc.h>
 
-/**@{*/
+/* Timeout values are based on core clock and I2C clock.
+The timoutTicks is computed as twice the number of cycles it would
+take to send 10 bits over I2C. Most Flags should take less than that.
+This is for immediate FLAG or ACK check.
+*/
+uint32_t timoutTicks = 0xFFFFFFFF;
+
+ /**@{*/
 
 /*---------------------------------------------------------------------------*/
 /** @brief I2C Peripheral Enable.
@@ -359,9 +366,10 @@ void i2c_disable_txdma(uint32_t i2c)
  * @param r destination buffer to read into
  * @param rn number of bytes to read (r should be at least this long)
  */
-bool i2c_transfer7(uint32_t i2c, uint8_t addr, const uint8_t *w, size_t wn, uint8_t *r, size_t rn, uint32_t* retryCycle)
+bool i2c_transfer7(uint32_t i2c, uint8_t addr, const uint8_t* w, size_t wn, uint8_t* r, size_t rn)
 {
-	uint32_t tick = 0;
+	int32_t tick;
+
 	/*  waiting for busy is unnecessary. read the RM */
 	if (wn) {
 		i2c_set_7bit_address(i2c, addr);
@@ -380,16 +388,15 @@ bool i2c_transfer7(uint32_t i2c, uint8_t addr, const uint8_t *w, size_t wn, uint
 				if (i2c_transmit_int_status(i2c)) {
 					wait = false;
 				}
-				if (retryCycle == NULL) {
-					while (i2c_nack(i2c)); /* FIXME Some error */
-				} else {
-					tick = 0;
-					while (i2c_nack(i2c)) {
-						tick++;
-						if (tick > *retryCycle)
-							return false;
+				tick = timoutTicks;
+				while (i2c_nack(i2c)) {
+					tick--;
+					if (tick < 0) {
+						i2c_send_stop(i2c);
+						return false;
 					}
 				}
+
 			}
 			i2c_send_data(i2c, *w++);
 		}
@@ -397,14 +404,12 @@ bool i2c_transfer7(uint32_t i2c, uint8_t addr, const uint8_t *w, size_t wn, uint
 		 * RM implies it will stall until it can write out the later bits
 		 */
 		if (rn) {
-			if (retryCycle == NULL) {
-				while (!i2c_transfer_complete(i2c));
-			} else {
-				tick = 0;
-				while (!i2c_transfer_complete(i2c)) {
-					tick++;
-					if (tick > *retryCycle)
-						return false;
+			tick = timoutTicks;
+			while ((!i2c_transfer_complete(i2c))) {
+				tick--;
+				if (tick < 0) {
+					i2c_send_stop(i2c);
+					return false;
 				}
 			}
 		}
@@ -421,14 +426,13 @@ bool i2c_transfer7(uint32_t i2c, uint8_t addr, const uint8_t *w, size_t wn, uint
 		i2c_enable_autoend(i2c);
 
 		for (size_t i = 0; i < rn; i++) {
-			if (retryCycle == NULL) {
-				while (i2c_received_data(i2c) == 0);
-			} else {
-				tick = 0;
-				while (i2c_received_data(i2c) == 0) {
-					tick++;
-					if (tick > *retryCycle)
-						return false;
+			tick = timoutTicks;
+			while ((i2c_received_data(i2c) == 0)) {
+				tick--;
+				if (tick < 0) {
+					i2c_disable_autoend(i2c);
+					i2c_send_stop(i2c);
+					return false;
 				}
 			}
 			r[i] = i2c_get_data(i2c);
@@ -460,7 +464,9 @@ void i2c_set_speed(uint32_t i2c, enum i2c_speeds speed, uint32_t clock_megahz)
 		i2c_set_scl_low_period(i2c, 10-1); // 1250ns
 		i2c_set_scl_high_period(i2c, 4-1); // 500ns
 		i2c_set_data_hold_time(i2c, 3); // 375ns
-		i2c_set_data_setup_time(i2c, 4-1); // 500ns
+		i2c_set_data_setup_time(i2c, 4 - 1); // 500ns
+
+		timoutTicks = rcc_ahb_frequency / 400000 * 2 * 10;
 		break;
 	default:
 		/* fall back to standard mode */
@@ -471,7 +477,9 @@ void i2c_set_speed(uint32_t i2c, enum i2c_speeds speed, uint32_t clock_megahz)
 		i2c_set_scl_low_period(i2c, 20-1); // 5usecs
 		i2c_set_scl_high_period(i2c, 16-1); // 4usecs
 		i2c_set_data_hold_time(i2c, 2); // 0.5usecs
-		i2c_set_data_setup_time(i2c, 5-1); // 1.25usecs
+		i2c_set_data_setup_time(i2c, 5 - 1); // 1.25usecs
+
+		timoutTicks = rcc_ahb_frequency / 100000 * 2 * 10;
 		break;
 	}
 }

@@ -39,7 +39,14 @@ register access, Error conditions
 #include <libopencm3/stm32/i2c.h>
 #include <libopencm3/stm32/rcc.h>
 
-/**@{*/
+/* Timeout values are based on core clock and I2C clock.
+The timoutTicks is computed as twice the number of cycles it would
+take to send 10 bits over I2C. Most Flags should take less than that.
+This is for immediate FLAG or ACK check.
+*/
+uint32_t timoutTicks = 0xFFFFFFFF;
+
+ /**@{*/
 
 
 /*---------------------------------------------------------------------------*/
@@ -431,49 +438,39 @@ void i2c_clear_dma_last_transfer(uint32_t i2c)
 	I2C_CR2(i2c) &= ~I2C_CR2_LAST;
 }
 
-static bool i2c_write7_v1(uint32_t i2c, int addr, const uint8_t* data, size_t n, uint32_t* retryCycle)
+static bool i2c_write7_v1(uint32_t i2c, int addr, const uint8_t* data, size_t n)
 {
-	uint32_t wTick;
-	if (retryCycle == NULL) {
-		while ((I2C_SR2(i2c) & I2C_SR2_BUSY));
-	} else {
-		wTick = 0;
-		while ((I2C_SR2(i2c) & I2C_SR2_BUSY)) {
-			wTick++;
-			if (wTick > *retryCycle)
-				return false;
+	int32_t tick;
+
+	tick = timoutTicks;
+	while ((I2C_SR2(i2c) & I2C_SR2_BUSY)) {
+		tick--;
+		if (tick < 0) {
+			return false;
 		}
 	}
-
 	i2c_send_start(i2c);
 
 	/* Wait for the end of the start condition, master mode selected, and BUSY bit set */
-	if (retryCycle == NULL) {
-		while (!((I2C_SR1(i2c) & I2C_SR1_SB)
-			&& (I2C_SR2(i2c) & I2C_SR2_MSL)
-			&& (I2C_SR2(i2c) & I2C_SR2_BUSY)));
-	} else {
-		wTick = 0;
-		while (!((I2C_SR1(i2c) & I2C_SR1_SB)
-			&& (I2C_SR2(i2c) & I2C_SR2_MSL)
-			&& (I2C_SR2(i2c) & I2C_SR2_BUSY))) {
-			wTick++;
-			if (wTick > *retryCycle)
-				return false;
+	tick = timoutTicks;
+	while (!((I2C_SR1(i2c) & I2C_SR1_SB)
+		&& (I2C_SR2(i2c) & I2C_SR2_MSL)
+		&& (I2C_SR2(i2c) & I2C_SR2_BUSY))) {
+		tick--;
+		if (tick < 0) {
+			return false;
 		}
 	}
+
 
 	i2c_send_7bit_address(i2c, addr, I2C_WRITE);
 
 	/* Waiting for address is transferred. */
-	if (retryCycle == NULL) {
-		while (!(I2C_SR1(i2c) & I2C_SR1_ADDR));
-	} else {
-		wTick = 0;
-		while (!(I2C_SR1(i2c) & I2C_SR1_ADDR)) {
-			wTick++;
-			if (wTick > *retryCycle)
-				return false;
+	tick = timoutTicks;
+	while (!(I2C_SR1(i2c) & I2C_SR1_ADDR)) {
+		tick--;
+		if (tick < 0) {
+			return false;
 		}
 	}
 
@@ -482,53 +479,43 @@ static bool i2c_write7_v1(uint32_t i2c, int addr, const uint8_t* data, size_t n,
 
 	for (size_t i = 0; i < n; i++) {
 		i2c_send_data(i2c, data[i]);
-		if (retryCycle == NULL) {
-			while (!(I2C_SR1(i2c) & (I2C_SR1_BTF)));
-		} else {
-			wTick = 0;
-			while (!(I2C_SR1(i2c) & (I2C_SR1_BTF))) {
-				wTick++;
-				if (wTick > *retryCycle)
-					return false;
+
+		tick = timoutTicks;
+		while (!(I2C_SR1(i2c) & (I2C_SR1_BTF))) {
+			tick--;
+			if (tick < 0) {
+				return false;
 			}
 		}
 	}
 	return true;
 }
 
-static bool i2c_read7_v1(uint32_t i2c, int addr, uint8_t* res, size_t n, uint32_t* retryCycle)
+static bool i2c_read7_v1(uint32_t i2c, int addr, uint8_t* res, size_t n)
 {
-	uint32_t rTick;
+	int32_t tick;
 	i2c_send_start(i2c);
 	i2c_enable_ack(i2c);
 
 	/* Wait for the end of the start condition, master mode selected, and BUSY bit set */
-	if (retryCycle == NULL) {
-		while (!((I2C_SR1(i2c) & I2C_SR1_SB)
-			&& (I2C_SR2(i2c) & I2C_SR2_MSL)
-			&& (I2C_SR2(i2c) & I2C_SR2_BUSY)));
-	} else {
-		rTick = 0;
-		while (!((I2C_SR1(i2c) & I2C_SR1_SB)
-			&& (I2C_SR2(i2c) & I2C_SR2_MSL)
-			&& (I2C_SR2(i2c) & I2C_SR2_BUSY))) {
-			rTick++;
-			if (rTick > *retryCycle)
-				return false;
+	tick = timoutTicks;
+	while (!((I2C_SR1(i2c) & I2C_SR1_SB)
+		&& (I2C_SR2(i2c) & I2C_SR2_MSL)
+		&& (I2C_SR2(i2c) & I2C_SR2_BUSY))) {
+		tick--;
+		if (tick < 0) {
+			return false;
 		}
 	}
 
 	i2c_send_7bit_address(i2c, addr, I2C_READ);
 
 	/* Waiting for address is transferred. */
-	if (retryCycle == NULL) {
-		while (!(I2C_SR1(i2c) & I2C_SR1_ADDR));
-	} else {
-		rTick = 0;
-		while (!(I2C_SR1(i2c) & I2C_SR1_ADDR)) {
-			rTick++;
-			if (rTick > *retryCycle)
-				return false;
+	tick = timoutTicks;
+	while (!(I2C_SR1(i2c) & I2C_SR1_ADDR)) {
+		tick--;
+		if (tick < 0) {
+			return false;
 		}
 	}
 
@@ -539,14 +526,12 @@ static bool i2c_read7_v1(uint32_t i2c, int addr, uint8_t* res, size_t n, uint32_
 		if (i == n - 1) {
 			i2c_disable_ack(i2c);
 		}
-		if (retryCycle == NULL) {
-			while (!(I2C_SR1(i2c) & I2C_SR1_RxNE));
-		} else {
-			rTick = 0;
-			while (!(I2C_SR1(i2c) & I2C_SR1_RxNE)) {
-				rTick++;
-				if (rTick > *retryCycle)
-					return false;
+
+		tick = timoutTicks;
+		while (!(I2C_SR1(i2c) & I2C_SR1_RxNE)) {
+			tick--;
+			if (tick < 0) {
+				return false;
 			}
 		}
 
@@ -569,16 +554,16 @@ static bool i2c_read7_v1(uint32_t i2c, int addr, uint8_t* res, size_t n, uint32_
  * @param r destination buffer to read into
  * @param rn number of bytes to read (r should be at least this long)
  */
-bool i2c_transfer7(uint32_t i2c, uint8_t addr, const uint8_t* w, size_t wn, uint8_t* r, size_t rn, uint32_t* retryCycle) {
+bool i2c_transfer7(uint32_t i2c, uint8_t addr, const uint8_t* w, size_t wn, uint8_t* r, size_t rn) {
 	if (wn) {
-		if (!i2c_write7_v1(i2c, addr, w, wn, retryCycle)) {
+		if (!i2c_write7_v1(i2c, addr, w, wn)) {
 			i2c_send_stop(i2c);
 			return false;
 		}
 
 	}
 	if (rn) {
-		if (!i2c_read7_v1(i2c, addr, r, rn, retryCycle)) {
+		if (!i2c_read7_v1(i2c, addr, r, rn)) {
 			i2c_send_stop(i2c);
 			return false;;
 		}
@@ -602,6 +587,8 @@ void i2c_set_speed(uint32_t i2c, enum i2c_speeds speed, uint32_t clock_megahz)
 		i2c_set_fast_mode(i2c);
 		i2c_set_ccr(i2c, clock_megahz * 5 / 6);
 		i2c_set_trise(i2c, clock_megahz + 1);
+
+		timoutTicks = rcc_ahb_frequency / 400000 * 2 * 10;
 		break;
 	default:
 		/* fall back to standard mode */
@@ -611,6 +598,8 @@ void i2c_set_speed(uint32_t i2c, enum i2c_speeds speed, uint32_t clock_megahz)
 		i2c_set_ccr(i2c, clock_megahz * 5);
 		/* Sm mode, (100kHz) freqMhz + 1 */
 		i2c_set_trise(i2c, clock_megahz + 1);
+
+		timoutTicks = rcc_ahb_frequency / 100000 * 2 * 10;
 		break;
 	}
 }
