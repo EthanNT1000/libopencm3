@@ -437,6 +437,7 @@ bool i2c_nack(uint32_t i2c);
 bool i2c_busy(uint32_t i2c);
 bool i2c_transmit_int_status(uint32_t i2c);
 bool i2c_transfer_complete(uint32_t i2c);
+bool i2c_transfer_complete_reload(uint32_t i2c);
 bool i2c_received_data(uint32_t i2c);
 void i2c_enable_interrupt(uint32_t i2c, uint32_t interrupt);
 void i2c_disable_interrupt(uint32_t i2c, uint32_t interrupt);
