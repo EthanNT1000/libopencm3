@@ -287,6 +287,12 @@ bool i2c_transfer_complete(uint32_t i2c)
 	return (I2C_ISR(i2c) & I2C_ISR_TC);
 }
 
+bool i2c_transfer_complete_reload(uint32_t i2c)
+{
+	return (I2C_ISR(i2c) & I2C_ISR_TCR);
+}
+
+
 bool i2c_received_data(uint32_t i2c)
 {
 	return (I2C_ISR(i2c) & I2C_ISR_RXNE);
@@ -382,22 +388,27 @@ bool i2c_transfer7(uint32_t i2c, uint8_t addr, const uint8_t* w, size_t wn, uint
 		}
 		i2c_send_start(i2c);
 
-		while (wn--) {
-			bool wait = true;
-			while (wait) {
-				if (i2c_transmit_int_status(i2c)) {
-					wait = false;
-				}
-				tick = timoutTicks;
-				while (i2c_nack(i2c)) {
-					tick--;
-					if (tick < 0) {
-						i2c_send_stop(i2c);
-						return false;
-					}
-				}
-
+		// Wait until we get the result for the address byte.
+        // The hardware clears the I2C_CR2_START bit when the start condition has been sent.
+		tick = timoutTicks;
+		while (i2c_is_start(i2c)) {
+			tick--;
+			if (tick < 0) {
+				i2c_send_stop(i2c);
+				return false;
 			}
+		}
+
+		while (wn--) {
+			tick = timoutTicks;
+			do {
+				tick--;
+				if (tick < 0 || i2c_nack(i2c)) {
+					i2c_send_stop(i2c);
+					return false;
+				}
+			} while (!i2c_transmit_int_status(i2c));
+
 			i2c_send_data(i2c, *w++);
 		}
 		/* not entirely sure this is really necessary.
