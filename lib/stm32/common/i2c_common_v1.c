@@ -599,7 +599,7 @@ bool i2c_transfer7(uint32_t i2c, uint8_t addr, const uint8_t* w, size_t wn, uint
 	if (rn) {
 		if (!i2c_read7_v1(i2c, addr, r, rn)) {
 			i2c_send_stop(i2c);
-			return false;;
+			return false;
 		}
 	} else {
 		i2c_send_stop(i2c);
