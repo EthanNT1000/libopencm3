@@ -502,7 +502,15 @@ void i2c_set_speed(uint32_t i2c, enum i2c_speeds speed, uint32_t clock_megahz)
 	int prescaler;
 	switch(speed) {
 	case i2c_speed_fmp_1m:
-		/* FIXME - add support for this mode! */
+		/* target 16Mhz input, so tpresc = 75ns */
+        prescaler = clock_megahz / 16 - 1;
+        i2c_set_prescaler(i2c, prescaler);
+        i2c_set_scl_low_period(i2c, 6-1);  // 450ns
+        i2c_set_scl_high_period(i2c, 5-1);  // 375ns
+        i2c_set_data_hold_time(i2c, 1);
+        i2c_set_data_setup_time(i2c, 2 - 1);
+
+        timoutTicks = rcc_ahb_frequency / 1000000 * 2 * 10;
 		break;
 	case i2c_speed_fm_400k:
 		/* target 8Mhz input, so tpresc = 125ns */
