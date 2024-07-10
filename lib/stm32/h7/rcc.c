@@ -15,11 +15,6 @@
 #define HZ_PER_MHZ		 	1000000UL
 #define HZ_PER_KHZ			1000UL
 
-uint32_t rcc_ahb_frequency = 275000000;
-uint32_t rcc_apb1_frequency = 137500000;
-uint32_t rcc_apb2_frequency = 137500000;
-uint32_t rcc_apb3_frequency = 137500000;
-
 /* Local private copy of the clock configuration for providing user with clock tree data. */
 static struct {
 	uint16_t sysclk_mhz;
