@@ -106,7 +106,6 @@
 
 /* APB2 Peripherals */
 #define HRTIM_BASE          0x40017400U
-#define DFSDM1_BASE         0x40017000U
 #define SAI3_BASE           0x40016000U
 #define SAI2_BASE           0x40015C00U
 #define SAI1_BASE           0x40015800U
