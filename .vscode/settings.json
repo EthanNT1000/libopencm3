@@ -7,6 +7,9 @@
         "string_view": "cpp",
         "ranges": "cpp",
         "condition_variable": "c",
-        "future": "c"
+        "future": "c",
+        "i2c_common_v2.h": "c",
+        "fdcan.h": "c",
+        "rcc.h": "c"
     }
 }
