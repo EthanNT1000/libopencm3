@@ -30,6 +30,60 @@
 #include <libopencm3/stm32/common/flash_common_f.h>
 #include <libopencm3/stm32/common/flash_common_f24.h>
 
+/** FLASH option status register */
+#define FLASH_OPTSR_CUR			MMIO32(FLASH_MEM_INTERFACE_BASE + 0x1C)
+
+/** FLASH option status register */
+#define FLASH_OPTSR_PRG			MMIO32(FLASH_MEM_INTERFACE_BASE + 0x20)
+
+/** FLASH option clear control register */
+#define FLASH_OPTCCR            MMIO32(FLASH_MEM_INTERFACE_BASE + 0x24)
+
+/** FLASH protection address */
+#define FLASH_PRAR_CUR          MMIO32(FLASH_MEM_INTERFACE_BASE + 0x28)
+
+/** FLASH protection address */
+#define FLASH_PRAR_PRG          MMIO32(FLASH_MEM_INTERFACE_BASE + 0x2C)
+
+/** FLASH secure address */
+#define FLASH_SCAR_CUR          MMIO32(FLASH_MEM_INTERFACE_BASE + 0x30)
+
+/** FLASH secure address */
+#define FLASH_SCAR_PRG          MMIO32(FLASH_MEM_INTERFACE_BASE + 0x34)
+
+/** FLASH write sector protection */
+#define FLASH_WPSN_CUR          MMIO32(FLASH_MEM_INTERFACE_BASE + 0x38)
+
+/** FLASH write sector protection */
+#define FLASH_WPSN_PRG          MMIO32(FLASH_MEM_INTERFACE_BASE + 0x3C)
+
+/** FLASH register boot address for Arm® Cortex®-M7 core */
+#define FLASH_BOOT_CUR          MMIO32(FLASH_MEM_INTERFACE_BASE + 0x40)
+
+/** FLASH register boot address for Arm® Cortex®-M7 core */
+#define FLASH_BOOT_PRG          MMIO32(FLASH_MEM_INTERFACE_BASE + 0x44)
+
+/** FLASH CRC control register */
+#define FLASH_CRCCR             MMIO32(FLASH_MEM_INTERFACE_BASE + 0x50)
+
+/** FLASH CRC start address register */
+#define FLASH_CRCSADDR          MMIO32(FLASH_MEM_INTERFACE_BASE + 0x54)
+
+/** FLASH CRC end address register */
+#define FLASH_CRCEADDR          MMIO32(FLASH_MEM_INTERFACE_BASE + 0x58)
+
+/** FLASH CRC data register */
+#define FLASH_CRCDATAR          MMIO32(FLASH_MEM_INTERFACE_BASE + 0x5C)
+
+/** FLASH ECC fail address */
+#define FLASH_ECC_FAR           MMIO32(FLASH_MEM_INTERFACE_BASE + 0x60)
+
+/** FLASH option status register 2 */
+#define FLASH_OPTSR2_CUR        MMIO32(FLASH_MEM_INTERFACE_BASE + 0x70)
+
+/** FLASH option status register 2 */
+#define FLASH_OPTSR2_PRG        MMIO32(FLASH_MEM_INTERFACE_BASE + 0x74)
+
 /**@{*/
 
 /** @addtogroup flash_acr_values FLASH_ACR values
@@ -50,6 +104,15 @@
 #define FLASH_ACR_WRHIGHFREQ_SHIFT    (0x4)
 
 /**@}*/
+
+/** FLASH option status register 2 list */
+#define FLASH_OPTSR2_CPUFREQ_BOOST              (1 << FLASH_OPTSR2_CPUFREQ_BOOST_SHIFT)
+#define FLASH_OPTSR2_CPUFREQ_BOOST_SHIFT        (0x2)
+#define FLASH_OPTSR2_TCM_AXI_SHARED0    0       /** 00: 64-Kbyte ITCM / 320 Kbyte system AXI */
+#define FLASH_OPTSR2_TCM_AXI_SHARED1    1       /** 01: 128-Kbyte ITCM / 256-Kbyte system AXI */
+#define FLASH_OPTSR2_TCM_AXI_SHARED2    2       /** 10: 192-Kbyte ITCM / 192-Kbyte system AXI */
+#define FLASH_OPTSR2_TCM_AXI_SHARED3    3       /** 11: 256-Kbyte ITCM / 128-Kbyte system AXI */
+#define FLASH_OPTSR2_TCM_AXI_MASK       (0x3)
 
 #endif
 
