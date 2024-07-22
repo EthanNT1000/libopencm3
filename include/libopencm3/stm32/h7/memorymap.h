@@ -117,7 +117,7 @@
 #define SPI4_BASE           0x40013400U
 #define SPI1_BASE           0x40013000U
 #define USART10_BASE        0x40011C00U
-#define USART9_BASE         0x40011800U
+#define UART9_BASE          0x40011800U
 #define USART6_BASE         0x40011400U
 #define USART1_BASE         0x40011000U
 #define TIM8_BASE           0x40010400U
