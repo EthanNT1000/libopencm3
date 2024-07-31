@@ -28,7 +28,7 @@
 
 #include <libopencm3/stm32/common/flash_common_all.h>
 #include <libopencm3/stm32/common/flash_common_f.h>
-#include <libopencm3/stm32/common/flash_common_f24.h>
+#include <libopencm3/stm32/common/flash_common_h7.h>
 
 /** FLASH option status register */
 #define FLASH_OPTSR_CUR			MMIO32(FLASH_MEM_INTERFACE_BASE + 0x1C)
