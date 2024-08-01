@@ -328,7 +328,29 @@ void dma_enable_circular_mode(uint32_t dma, uint8_t stream)
 	DMA_SCR(dma, stream) |= DMA_SxCR_CIRC;
 }
 
+/*---------------------------------------------------------------------------*/
+/** @brief DMA Stream Enable the DMA to handle bufferable transfers
+This bit must be set to 1 if the DMA stream manages UART/USART/LPUART transfers.
 
+@param[in] dma unsigned int32. DMA controller base address: DMA1 or DMA2
+@param[in] stream unsigned int8. Stream number: @ref dma_st_number
+*/
+void dma_enable_transfer_buffer(uint32_t dma, uint8_t stream)
+{
+	DMA_SCR(dma, stream) |= DMA_SxCR_TRBUFF;
+}
+
+/*---------------------------------------------------------------------------*/
+/** @brief DMA Stream Disable the DMA to handle bufferable transfers
+This bit must be set to 1 if the DMA stream manages UART/USART/LPUART transfers.
+
+@param[in] dma unsigned int32. DMA controller base address: DMA1 or DMA2
+@param[in] stream unsigned int8. Stream number: @ref dma_st_number
+*/
+void dma_disable_transfer_buffer(uint32_t dma, uint8_t stream)
+{
+	DMA_SCR(dma, stream) &= ~DMA_SxCR_TRBUFF;
+}
 /*---------------------------------------------------------------------------*/
 /** @brief DMA Stream Set Memory Burst Configuration
 

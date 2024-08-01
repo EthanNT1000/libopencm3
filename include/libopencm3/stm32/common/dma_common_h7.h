@@ -457,7 +457,10 @@ being at the same relative location */
 /* CT: Current target (in double buffered mode) */
 #define DMA_SxCR_CT			(1 << 19)
 
-/* Bit 20 reserved */
+/** Enable the DMA to handle bufferable transfers. */
+/** This bit must be set to 1 if the DMA stream manages UART/USART/LPUART transfers */
+#define DMA_SxCR_TRBUFF			(1 << 20)
+
 
 /* PBURST[13:12]: Peripheral Burst Configuration */
 /** @defgroup dma_pburst DMA Peripheral Burst Length
@@ -568,6 +571,8 @@ void dma_enable_peripheral_increment_mode(uint32_t dma, uint8_t stream);
 void dma_disable_peripheral_increment_mode(uint32_t dma, uint8_t stream);
 void dma_enable_fixed_peripheral_increment_mode(uint32_t dma, uint8_t stream);
 void dma_enable_circular_mode(uint32_t dma, uint8_t stream);
+void dma_enable_transfer_buffer(uint32_t dma, uint8_t stream);
+void dma_disable_transfer_buffer(uint32_t dma, uint8_t stream);
 void dma_set_memory_burst(uint32_t dma, uint8_t stream, uint32_t burst);
 void dma_set_peripheral_burst(uint32_t dma, uint8_t stream, uint32_t burst);
 void dma_set_initial_target(uint32_t dma, uint8_t stream, uint8_t memory);
