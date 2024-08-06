@@ -10,6 +10,10 @@
         "future": "c",
         "i2c_common_v2.h": "c",
         "fdcan.h": "c",
-        "rcc.h": "c"
+        "rcc.h": "c",
+        "flash.h": "c",
+        "flash_common_all.h": "c",
+        "flash_common_f.h": "c",
+        "flash_common_f24.h": "c"
     }
 }

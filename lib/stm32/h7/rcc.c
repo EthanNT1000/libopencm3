@@ -191,11 +191,6 @@ void rcc_clock_setup_pll(const struct rcc_pll_config *config) {
 
 	/* Set flash waitstates. Enable flash prefetch if we have at least 1WS */
 	flash_set_ws(config->flash_waitstates);
-	if (config->flash_waitstates > FLASH_ACR_LATENCY_0WS) {
-		flash_prefetch_enable();
-	} else {
-		flash_prefetch_disable();
-	}
 
 	/* User has specified an external oscillator, make sure we turn it on. */
 	if (config->hse_frequency > 0) {
