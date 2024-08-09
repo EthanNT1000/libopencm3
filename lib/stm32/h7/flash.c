@@ -205,14 +205,12 @@ was not properly erased.
 @param[in] data Double word to write
 */
 
-void flash_program_double_word(uint32_t bank, uint32_t address, const uint64_t* data, uint32_t len)
+void flash_program_double_word(uint32_t bank, uint32_t address, uint64_t data)
 {
     /* Program the double_word. */
-    for (uint32_t i = 0; i < len; i++) {
-        flash_wait_for_queue_operation(bank);
-        flash_wait_for_last_operation(bank);
-        MMIO64(address + (i << FLASH_CR_PROGRAM_X64)) = data[i];
-    }
+    flash_wait_for_queue_operation(bank);
+    flash_wait_for_last_operation(bank);
+    MMIO64(address) = data;
 }
 
 /*---------------------------------------------------------------------------*/
@@ -226,14 +224,12 @@ was not properly erased.
 @param[in] data word to write
 */
 
-void flash_program_word(uint32_t bank, uint32_t address, const uint32_t* data, uint32_t len)
+void flash_program_word(uint32_t bank, uint32_t address, uint32_t data)
 {
     /* Program the double_word. */
-    for (uint32_t i = 0; i < len; i++) {
-        flash_wait_for_queue_operation(bank);
-        flash_wait_for_last_operation(bank);
-        MMIO32(address + (i << FLASH_CR_PROGRAM_X32)) = data[i];
-    }
+    flash_wait_for_queue_operation(bank);
+    flash_wait_for_last_operation(bank);
+    MMIO32(address) = data;
 }
 
 /*---------------------------------------------------------------------------*/
@@ -247,14 +243,12 @@ was not properly erased.
 @param[in] data half word to write
 */
 
-void flash_program_half_word(uint32_t bank, uint32_t address, const uint16_t* data, uint32_t len)
+void flash_program_half_word(uint32_t bank, uint32_t address, uint16_t data)
 {
     /* Program the double_word. */
-    for (uint32_t i = 0; i < len; i++) {
-        flash_wait_for_queue_operation(bank);
-        flash_wait_for_last_operation(bank);
-        MMIO16(address + (i << FLASH_CR_PROGRAM_X16)) = data[i];
-    }
+    flash_wait_for_queue_operation(bank);
+    flash_wait_for_last_operation(bank);
+    MMIO16(address) = data;
 }
 
 /*---------------------------------------------------------------------------*/
@@ -268,12 +262,10 @@ was not properly erased.
 @param[in] data byte to write
 */
 
-void flash_program_byte(uint32_t bank, uint32_t address, const uint8_t* data, uint32_t len)
+void flash_program_byte(uint32_t bank, uint32_t address, uint8_t data)
 {
     /* Program the bytes. */
-    for (uint32_t i = 0; i < len; i++) {
-        flash_wait_for_queue_operation(bank);
-        flash_wait_for_last_operation(bank);
-        MMIO8(address + i) = data[i];
-    }
+    flash_wait_for_queue_operation(bank);
+    flash_wait_for_last_operation(bank);
+    MMIO8(address) = data;
 }
