@@ -578,13 +578,12 @@ void flash_wait_for_last_operation(uint32_t bank);
 void flash_wait_for_queue_operation(uint32_t bank);
 /*
     --- Write H7 flash example  ----
-
     flash_unlock(FLASH_BANK1);
     flash_erase_sector(FLASH_BANK1, 7, FLASH_CR_PROGRAM_X64);
     flash_set_program_size(FLASH_BANK1, FLASH_CR_PROGRAM_X8);
     flash_enable_program(FLASH_BANK1);
-    for (uint64_t i = 0; i < 0x100; i++) {
-        flash_program_double_word(FLASH_BANK1, 0x80E0000 + i * sizeof(i), &i, 1);
+    for (uint32_t i = 0; i < 0x100; i++) {
+        flash_program_word(FLASH_BANK1, 0x80E0000 + i * sizeof(i), i);
     }
     flash_force_to_write(FLASH_BANK1);
     flash_disable_program(FLASH_BANK1);
