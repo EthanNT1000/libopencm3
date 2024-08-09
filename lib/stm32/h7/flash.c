@@ -88,15 +88,26 @@ void flash_unlock_option_bytes(uint32_t bank)
 	FLASH_OPTKEYR(bank) = FLASH_OPTKEYR_KEY2;
 }
 
-/*---------------------------------------------------------------------------*/
-/** @brief Wait until Last Operation has Ended
-
-This loops indefinitely until an operation (write or erase) has completed by
-testing the busy flag.
-*/
+/**
+ * @brief Wait until Last Operation has Ended
+ * This loops indefinitely until an operation (write or erase) has completed by
+ * testing the busy flag.
+ *
+ * @param bank FLASH_BANK1 or FLASH_BANK2
+ */
 void flash_wait_for_last_operation(uint32_t bank) {
     flash_pipeline_stall();
     while ((FLASH_SR(bank) & FLASH_SR_BSY) == FLASH_SR_BSY) {}
+}
+
+/**
+ * @brief Wait until last queue operation has ended
+ *
+ * @param bank FLASH_BANK1 or FLASH_BANK2
+ */
+void flash_wait_for_queue_operation(uint32_t bank) {
+    flash_pipeline_stall();
+    while ((FLASH_SR(bank) & FLASH_SR_QW) == FLASH_SR_QW) {}
 }
 
 /**
@@ -125,6 +136,7 @@ void flash_erase_sector(uint32_t bank, uint8_t sector, uint32_t program_size) {
     FLASH_CR(bank) |= (sector & FLASH_CR_SNB_MASK) << FLASH_CR_SNB_SHIFT;
     FLASH_CR(bank) |= FLASH_CR_SER;
     FLASH_CR(bank) |= FLASH_CR_START;		/* Trigger the erase. */
+    flash_wait_for_queue_operation(bank);
     flash_wait_for_last_operation(bank);
     FLASH_CR(bank) &= ~FLASH_CR_SER;
     FLASH_CR(bank) &= ~(FLASH_CR_SNB_MASK << FLASH_CR_SNB_SHIFT); /* Disable sector erase. */
@@ -144,6 +156,7 @@ void flash_erase_all_sectors(uint32_t bank, uint32_t program_size) {
     FLASH_CR(bank) |= FLASH_CR_BER;		/* Enable mass erase. */
     FLASH_CR(bank) |= FLASH_CR_START;   /* Trigger the erase. */
 
+    flash_wait_for_queue_operation(bank);
     flash_wait_for_last_operation(bank);
     FLASH_CR(bank) &= ~FLASH_CR_BER;		/* Disable mass erase. */
 }
@@ -176,6 +189,7 @@ void flash_disable_program(uint32_t bank) {
 void flash_force_to_write(uint32_t bank) {
     flash_wait_for_last_operation(bank);
     FLASH_CR(bank) |= FLASH_CR_FW;
+    flash_wait_for_queue_operation(bank);
     flash_wait_for_last_operation(bank);
     FLASH_CR(bank) &= ~FLASH_CR_FW;
 }
@@ -195,6 +209,7 @@ void flash_program_double_word(uint32_t bank, uint32_t address, const uint64_t* 
 {
     /* Program the double_word. */
     for (uint32_t i = 0; i < len; i++) {
+        flash_wait_for_queue_operation(bank);
         flash_wait_for_last_operation(bank);
         MMIO64(address + (i << FLASH_CR_PROGRAM_X64)) = data[i];
     }
@@ -215,6 +230,7 @@ void flash_program_word(uint32_t bank, uint32_t address, const uint32_t* data, u
 {
     /* Program the double_word. */
     for (uint32_t i = 0; i < len; i++) {
+        flash_wait_for_queue_operation(bank);
         flash_wait_for_last_operation(bank);
         MMIO32(address + (i << FLASH_CR_PROGRAM_X32)) = data[i];
     }
@@ -235,6 +251,7 @@ void flash_program_half_word(uint32_t bank, uint32_t address, const uint16_t* da
 {
     /* Program the double_word. */
     for (uint32_t i = 0; i < len; i++) {
+        flash_wait_for_queue_operation(bank);
         flash_wait_for_last_operation(bank);
         MMIO16(address + (i << FLASH_CR_PROGRAM_X16)) = data[i];
     }
@@ -255,6 +272,7 @@ void flash_program_byte(uint32_t bank, uint32_t address, const uint8_t* data, ui
 {
     /* Program the bytes. */
     for (uint32_t i = 0; i < len; i++) {
+        flash_wait_for_queue_operation(bank);
         flash_wait_for_last_operation(bank);
         MMIO8(address + i) = data[i];
     }
