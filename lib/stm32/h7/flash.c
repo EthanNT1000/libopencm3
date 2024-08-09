@@ -23,8 +23,9 @@ restrictions under which the different word sizes may be used. See the
 programming manual for more information.
 @param[in] psize The programming word width one of: @ref flash_cr_program_width
 */
-static inline void flash_set_program_size(uint32_t bank, uint32_t psize)
+void flash_set_program_size(uint32_t bank, uint32_t psize)
 {
+    flash_wait_for_last_operation(bank);
     FLASH_CR(bank) &= ~(FLASH_CR_PROGRAM_MASK << FLASH_CR_PROGRAM_SHIFT);
     FLASH_CR(bank) |= psize << FLASH_CR_PROGRAM_SHIFT;
 }
@@ -108,20 +109,33 @@ void flash_lock_option_bytes(uint32_t bank) {
     FLASH_OPTCR(bank) |= FLASH_OPTCR_OPTLOCK;
 }
 
+/**
+ * @brief Erase specific flash sector
+ *
+ * @param bank FLASH_BANK1 or FLASH_BANK2
+ * @param sector 0 to 7
+ * @param program_size FLASH_CR_PROGRAM_X8, X16, X32 or X64
+ */
 void flash_erase_sector(uint32_t bank, uint8_t sector, uint32_t program_size) {
     flash_wait_for_last_operation(bank);
-    flash_unlock(bank);
     flash_set_program_size(bank, program_size);
 
     /** Enable sector erase */
     FLASH_CR(bank) &= ~(FLASH_CR_SNB_MASK << FLASH_CR_SNB_SHIFT);
     FLASH_CR(bank) |= (sector & FLASH_CR_SNB_MASK) << FLASH_CR_SNB_SHIFT;
+    FLASH_CR(bank) |= FLASH_CR_SER;
     FLASH_CR(bank) |= FLASH_CR_START;		/* Trigger the erase. */
     flash_wait_for_last_operation(bank);
+    FLASH_CR(bank) &= ~FLASH_CR_SER;
     FLASH_CR(bank) &= ~(FLASH_CR_SNB_MASK << FLASH_CR_SNB_SHIFT); /* Disable sector erase. */
-    flash_lock(bank);
 }
 
+/**
+ * @brief Erase whole flash bank
+ *
+ * @param bank FLASH_BANK1 or FLASH_BANK2
+ * @param program_size FLASH_CR_PROGRAM_X8, X16, X32 or X64
+ */
 void flash_erase_all_sectors(uint32_t bank, uint32_t program_size) {
     flash_wait_for_last_operation(bank);
     flash_unlock(bank);
@@ -132,7 +146,38 @@ void flash_erase_all_sectors(uint32_t bank, uint32_t program_size) {
 
     flash_wait_for_last_operation(bank);
     FLASH_CR(bank) &= ~FLASH_CR_BER;		/* Disable mass erase. */
-    flash_lock(bank);
+}
+
+/**
+ * @brief Enable program bit, need to unlock flash first.
+ *
+ * @param bank FLASH_BANK1 or FLASH_BANK2
+ */
+void flash_enable_program(uint32_t bank) {
+    flash_wait_for_last_operation(bank);
+    FLASH_CR(bank) |= FLASH_CR_PG;
+}
+
+/**
+ * @brief Disable program bit, need to unlock flash first.
+ *
+ * @param bank FLASH_BANK1 or FLASH_BANK2
+ */
+void flash_disable_program(uint32_t bank) {
+    flash_wait_for_last_operation(bank);
+    FLASH_CR(bank) &= ~FLASH_CR_PG;
+}
+
+/**
+ * @brief Force to write the data to flash and clear the FIFO
+ *
+ * @param bank FLASH_BANK1 or FLASH_BANK2
+ */
+void flash_force_to_write(uint32_t bank) {
+    flash_wait_for_last_operation(bank);
+    FLASH_CR(bank) |= FLASH_CR_FW;
+    flash_wait_for_last_operation(bank);
+    FLASH_CR(bank) &= ~FLASH_CR_FW;
 }
 
 /*---------------------------------------------------------------------------*/
@@ -148,26 +193,11 @@ was not properly erased.
 
 void flash_program_double_word(uint32_t bank, uint32_t address, const uint64_t* data, uint32_t len)
 {
-    /* Ensure that all flash operations are complete. */
-    flash_wait_for_last_operation(bank);
-    flash_unlock(bank);
-    flash_set_program_size(bank, FLASH_CR_PROGRAM_X64);
-
-    /* Enable writes to flash. */
-    FLASH_CR(bank) |= FLASH_CR_PG;
-    flash_wait_for_last_operation(bank);
-
     /* Program the double_word. */
     for (uint32_t i = 0; i < len; i++) {
-        MMIO64(address + (i << FLASH_CR_PROGRAM_X64)) = data[i];
         flash_wait_for_last_operation(bank);
+        MMIO64(address + (i << FLASH_CR_PROGRAM_X64)) = data[i];
     }
-
-    FLASH_CR(bank) |= FLASH_CR_FW;
-    flash_wait_for_last_operation(bank);
-    /* Disable writes to flash. */
-    FLASH_CR(bank) &= ~(FLASH_CR_PG | FLASH_CR_FW);
-    flash_lock(bank);
 }
 
 /*---------------------------------------------------------------------------*/
@@ -183,26 +213,11 @@ was not properly erased.
 
 void flash_program_word(uint32_t bank, uint32_t address, const uint32_t* data, uint32_t len)
 {
-    /* Ensure that all flash operations are complete. */
-    flash_wait_for_last_operation(bank);
-    flash_unlock(bank);
-    flash_set_program_size(bank, FLASH_CR_PROGRAM_X32);
-
-    /* Enable writes to flash. */
-    FLASH_CR(bank) |= FLASH_CR_PG;
-    flash_wait_for_last_operation(bank);
-
     /* Program the double_word. */
     for (uint32_t i = 0; i < len; i++) {
-        MMIO32(address + (i << FLASH_CR_PROGRAM_X32)) = data[i];
         flash_wait_for_last_operation(bank);
+        MMIO32(address + (i << FLASH_CR_PROGRAM_X32)) = data[i];
     }
-
-    FLASH_CR(bank) |= FLASH_CR_FW;
-    flash_wait_for_last_operation(bank);
-    /* Disable writes to flash. */
-    FLASH_CR(bank) &= ~(FLASH_CR_PG | FLASH_CR_FW);
-    flash_lock(bank);
 }
 
 /*---------------------------------------------------------------------------*/
@@ -218,26 +233,11 @@ was not properly erased.
 
 void flash_program_half_word(uint32_t bank, uint32_t address, const uint16_t* data, uint32_t len)
 {
-    /* Ensure that all flash operations are complete. */
-    flash_wait_for_last_operation(bank);
-    flash_unlock(bank);
-    flash_set_program_size(bank, FLASH_CR_PROGRAM_X16);
-
-    /* Enable writes to flash. */
-    FLASH_CR(bank) |= FLASH_CR_PG;
-    flash_wait_for_last_operation(bank);
-
     /* Program the double_word. */
     for (uint32_t i = 0; i < len; i++) {
-        MMIO16(address + (i << FLASH_CR_PROGRAM_X16)) = data[i];
         flash_wait_for_last_operation(bank);
+        MMIO16(address + (i << FLASH_CR_PROGRAM_X16)) = data[i];
     }
-
-    FLASH_CR(bank) |= FLASH_CR_FW;
-    flash_wait_for_last_operation(bank);
-    /* Disable writes to flash. */
-    FLASH_CR(bank) &= ~(FLASH_CR_PG | FLASH_CR_FW);
-    flash_lock(bank);
 }
 
 /*---------------------------------------------------------------------------*/
@@ -253,23 +253,9 @@ was not properly erased.
 
 void flash_program_byte(uint32_t bank, uint32_t address, const uint8_t* data, uint32_t len)
 {
-    /* Ensure that all flash operations are complete. */
-    flash_wait_for_last_operation(bank);
-    flash_unlock(bank);
-    flash_set_program_size(bank, FLASH_CR_PROGRAM_X8);
-
-    /* Enable writes to flash. */
-    FLASH_CR(bank) |= FLASH_CR_PG;
-    flash_wait_for_last_operation(bank);
-
-    /* Program the double_word. */
+    /* Program the bytes. */
     for (uint32_t i = 0; i < len; i++) {
-        MMIO8(address + i) = data[i];
         flash_wait_for_last_operation(bank);
+        MMIO8(address + i) = data[i];
     }
-    FLASH_CR(bank) |= FLASH_CR_FW;
-    flash_wait_for_last_operation(bank);
-    /* Disable writes to flash. */
-    FLASH_CR(bank) &= ~(FLASH_CR_PG | FLASH_CR_FW);
-    flash_lock(bank);
 }
