@@ -563,14 +563,33 @@ void flash_lock(uint32_t bank);
 void flash_unlock(uint32_t bank);
 void flash_lock_option_bytes(uint32_t bank);
 void flash_unlock_option_bytes(uint32_t bank);
+void flash_set_program_size(uint32_t bank, uint32_t psize);
 void flash_erase_sector(uint32_t bank, uint8_t sector, uint32_t program_size);
 void flash_erase_all_sectors(uint32_t bank, uint32_t program_size);
+void flash_enable_program(uint32_t bank);
+void flash_disable_program(uint32_t bank);
+void flash_force_to_write(uint32_t bank);
 void flash_program_double_word(uint32_t bank, uint32_t address, const uint64_t* data, uint32_t len);
 void flash_program_word(uint32_t bank, uint32_t address, const uint32_t* data,  uint32_t len);
 void flash_program_half_word(uint32_t bank, uint32_t address, const uint16_t* data,  uint32_t len);
 void flash_program_byte(uint32_t bank, uint32_t address, const uint8_t* data,  uint32_t len);
 void flash_clear_eop_flag(uint32_t bank);
 void flash_wait_for_last_operation(uint32_t bank);
+
+/*
+    --- Write H7 flash example  ----
+
+    flash_unlock(FLASH_BANK1);
+    flash_erase_sector(FLASH_BANK1, 7, FLASH_CR_PROGRAM_X64);
+    flash_set_program_size(FLASH_BANK1, FLASH_CR_PROGRAM_X8);
+    flash_enable_program(FLASH_BANK1);
+    for (uint64_t i = 0; i < 0x100; i++) {
+        flash_program_double_word(FLASH_BANK1, 0x80E0000 + i * sizeof(i), &i, 1);
+    }
+    flash_force_to_write(FLASH_BANK1);
+    flash_disable_program(FLASH_BANK1);
+    flash_lock(FLASH_BANK1);
+*/
 
 END_DECLS
 #endif
