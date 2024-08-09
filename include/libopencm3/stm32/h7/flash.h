@@ -575,7 +575,7 @@ void flash_program_half_word(uint32_t bank, uint32_t address, const uint16_t* da
 void flash_program_byte(uint32_t bank, uint32_t address, const uint8_t* data,  uint32_t len);
 void flash_clear_eop_flag(uint32_t bank);
 void flash_wait_for_last_operation(uint32_t bank);
-
+void flash_wait_for_queue_operation(uint32_t bank);
 /*
     --- Write H7 flash example  ----
 
