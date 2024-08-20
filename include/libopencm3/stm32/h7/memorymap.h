@@ -164,4 +164,11 @@
 /* Debug/Trace Peripherals */
 #define DBGMCU_BASE         0x5C001000U
 
+/* Device Electronic Signature */
+#define DESIG_FLASH_SIZE_BASE   (0x1FF1E880U)
+#define DESIG_UNIQUE_ID_BASE    (0x1FF1E800U)
+#define DESIG_UNIQUE_ID0    MMIO32(DESIG_UNIQUE_ID_BASE)
+#define DESIG_UNIQUE_ID1    MMIO32(DESIG_UNIQUE_ID_BASE + 0x04)
+#define DESIG_UNIQUE_ID2    MMIO32(DESIG_UNIQUE_ID_BASE + 0x08)
+
 #endif

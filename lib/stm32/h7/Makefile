@@ -40,7 +40,7 @@ ARFLAGS		= rcs
 OBJS += dac_common_all.o dac_common_v2.o
 OBJS += exti_common_all.o
 OBJS += fdcan.o fdcan_common.o
-OBJS += flash_common_all.o flash_common_f.o
+OBJS += flash.o
 OBJS += fmc_common_f47.o
 OBJS += gpio_common_all.o gpio_common_f0234.o
 OBJS += pwr.o rcc.o
@@ -51,6 +51,7 @@ OBJS += timer_common_all.o
 OBJS += usart_common_all.o usart_common_v2.o usart_common_fifos.o
 OBJS += quadspi_common_v1.o
 OBJS += dma_common_h7.o dmamux.o
+OBJS += desig_common_all.o desig_common_v1.o
 
 VPATH += ../../usb:../:../../cm3:../common
 
