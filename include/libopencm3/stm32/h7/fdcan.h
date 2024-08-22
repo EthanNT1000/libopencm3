@@ -377,6 +377,10 @@ LGPL License Terms @ref lgpl_license
 #define FDCAN_TXEFA_EFAI_SHIFT			0
 #define FDCAN_TXEFA_EFAI_MASK			0x1F
 
+/** fdcan_standard_filter  */
+#define FDCAN_SFID2_SHIFT				0
+#define FDCAN_SFID2_MASK				0xFFFF
+
 BEGIN_DECLS
 
 void fdcan_init_std_filter_ram(uint32_t canport, uint32_t flssa, uint8_t lss);

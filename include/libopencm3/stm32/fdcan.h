@@ -485,9 +485,6 @@ struct fdcan_standard_filter {
 #define FDCAN_SFID1_SHIFT				16
 #define FDCAN_SFID1_MASK				0x7FF
 
-#define FDCAN_SFID2_SHIFT				0
-#define FDCAN_SFID2_MASK				0x7FF
-
 /** Structure describing extended ID filters.
  * Extended ID filter is composed of two 32bit values.
  * This region of memory cannot be accessed in quantities less than 32bits.

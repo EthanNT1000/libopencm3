@@ -213,6 +213,10 @@ LGPL License Terms @ref lgpl_license
 #define FDCAN_TXEFA_EFAI_SHIFT			0
 #define FDCAN_TXEFA_EFAI_MASK			0x3
 
+/** fdcan_standard_filter  */
+#define FDCAN_SFID2_SHIFT				0
+#define FDCAN_SFID2_MASK				0x7FF
+
 BEGIN_DECLS
 
 END_DECLS
