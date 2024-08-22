@@ -265,18 +265,6 @@
 #define FDCAN_TDCR_TDCO_SHIFT			8
 #define FDCAN_TDCR_TDCO_MASK			0x7F
 
-/** @defgroup fdcan_ils FDCAN_ILS interrupt line select flags
- * @{
- */
-#define FDCAN_ILS_RxFIFO0				(1 << 0)
-#define FDCAN_ILS_RxFIFO1				(1 << 1)
-#define FDCAN_ILS_SMSG					(1 << 2)
-#define FDCAN_ILS_TFERR					(1 << 3)
-#define FDCAN_ILS_MISC					(1 << 4)
-#define FDCAN_ILS_BERR					(1 << 5)
-#define FDCAN_ILS_PERR					(1 << 6)
-/**@}*/
-
 #define FDCAN_ILE_INT0					(1 << 0)
 #define FDCAN_ILE_INT1					(1 << 1)
 

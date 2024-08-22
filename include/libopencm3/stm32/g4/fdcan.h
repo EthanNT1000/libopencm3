@@ -178,6 +178,19 @@ LGPL License Terms @ref lgpl_license
 #define FDCAN_IE_PEAE					(1 << 21)
 #define FDCAN_IE_PEDE					(1 << 22)
 #define FDCAN_IE_ARAE					(1 << 23)
+
+ /**@}*/
+
+/** @defgroup fdcan_ils FDCAN_ILS interrupt line select flags
+ * @{
+ */
+#define FDCAN_ILS_RxFIFO0				(1 << 0)
+#define FDCAN_ILS_RxFIFO1				(1 << 1)
+#define FDCAN_ILS_SMSG					(1 << 2)
+#define FDCAN_ILS_TFERR					(1 << 3)
+#define FDCAN_ILS_MISC					(1 << 4)
+#define FDCAN_ILS_BERR					(1 << 5)
+#define FDCAN_ILS_PERR					(1 << 6)
 /**@}*/
 
 

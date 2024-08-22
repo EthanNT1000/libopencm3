@@ -308,8 +308,42 @@ LGPL License Terms @ref lgpl_license
 #define FDCAN_IE_PEAE					(1 << 27)
 #define FDCAN_IE_PEDE					(1 << 28)
 #define FDCAN_IE_ARAE					(1 << 29)
-/**@}*/
 
+ /**@}*/
+
+/** @defgroup fdcan_ils FDCAN_ILS interrupt line select flags
+ * @{
+ */
+#define FDCAN_ILS_RF0NL					(1 << 0)
+#define FDCAN_ILS_RF0WL					(1 << 1)
+#define FDCAN_ILS_RF0FL					(1 << 2)
+#define FDCAN_ILS_RF0LL					(1 << 3)
+#define FDCAN_ILS_RF1NL					(1 << 4)
+#define FDCAN_ILS_RF1WL					(1 << 5)
+#define FDCAN_ILS_RF1FL					(1 << 6)
+#define FDCAN_ILS_RF1LL					(1 << 7)
+#define FDCAN_ILS_HPML					(1 << 8)
+#define FDCAN_ILS_TCL					(1 << 9)
+#define FDCAN_ILS_TCFL					(1 << 10)
+#define FDCAN_ILS_TFEL					(1 << 11)
+#define FDCAN_ILS_TEFNL					(1 << 12)
+#define FDCAN_ILS_TEFWL					(1 << 13)
+#define FDCAN_ILS_TEFFL					(1 << 14)
+#define FDCAN_ILS_TEFLL					(1 << 15)
+#define FDCAN_ILS_TSWL					(1 << 16)
+#define FDCAN_ILS_MRAFL					(1 << 17)
+#define FDCAN_ILS_TOOL					(1 << 18)
+#define FDCAN_ILS_DRXL					(1 << 19)
+
+#define FDCAN_ILS_ELOL					(1 << 22)
+#define FDCAN_ILS_EPL					(1 << 23)
+#define FDCAN_ILS_EWL					(1 << 24)
+#define FDCAN_ILS_BOL					(1 << 25)
+#define FDCAN_ILS_WDIL					(1 << 26)
+#define FDCAN_ILS_PEAL					(1 << 27)
+#define FDCAN_ILS_PEDL					(1 << 28)
+#define FDCAN_ILS_ARAL					(1 << 29)
+/**@}*/
 
 BEGIN_DECLS
 
