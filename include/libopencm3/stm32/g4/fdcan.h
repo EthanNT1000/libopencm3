@@ -122,6 +122,35 @@ LGPL License Terms @ref lgpl_license
 
 #define FDCAN_TXBUF_OFFSET(can_base)	((FDCAN_BLOCK_ID(can_base) * 0x0350) + 0x0278)
 
+/** @defgroup fdcan_ir FDCAN interrupt register flags
+ * @{
+ */
+#define FDCAN_IR_RF0N					(1 << 0)
+#define FDCAN_IR_RF0F					(1 << 1)
+#define FDCAN_IR_RF0L					(1 << 2)
+#define FDCAN_IR_RF1N					(1 << 3)
+#define FDCAN_IR_RF1F					(1 << 4)
+#define FDCAN_IR_RF1L					(1 << 5)
+#define FDCAN_IR_HPM					(1 << 6)
+#define FDCAN_IR_TC						(1 << 7)
+#define FDCAN_IR_TCF					(1 << 8)
+#define FDCAN_IR_TFE					(1 << 9)
+#define FDCAN_IR_TEFN					(1 << 10)
+#define FDCAN_IR_TEFF					(1 << 11)
+#define FDCAN_IR_TEFL					(1 << 12)
+#define FDCAN_IR_TSW					(1 << 13)
+#define FDCAN_IR_MRAF					(1 << 14)
+#define FDCAN_IR_TOO					(1 << 15)
+#define FDCAN_IR_ELO					(1 << 16)
+#define FDCAN_IR_EP						(1 << 17)
+#define FDCAN_IR_EW						(1 << 18)
+#define FDCAN_IR_BO						(1 << 19)
+#define FDCAN_IR_WDI					(1 << 20)
+#define FDCAN_IR_PEA					(1 << 21)
+#define FDCAN_IR_PED					(1 << 22)
+#define FDCAN_IR_ARA					(1 << 23)
+/**@}*/
+
 BEGIN_DECLS
 
 END_DECLS
