@@ -345,6 +345,26 @@ LGPL License Terms @ref lgpl_license
 #define FDCAN_ILS_ARAL					(1 << 29)
 /**@}*/
 
+/** BIDX[2:0]: Buffer index */
+#define FDCAN_HPMS_BIDX_SHIFT			0
+#define FDCAN_HPMS_BIDX_MASK			0x3F
+
+/** MSI[1:0]: Message storage indicator */
+#define FDCAN_HPMS_MSI_SHIFT			6
+#define FDCAN_HPMS_MSI_MASK				0x3
+
+/** FIDX[4:0]: Filter index */
+#define FDCAN_HPMS_FIDX_SHIFT			8
+#define FDCAN_HPMS_FIDX_MASK			0x7F
+
+#define FDCAN_HPMS_FLS					(1 << 15)
+
+#define FDCAN_TXBC_TFQM					(1 << 24)
+
+/** EFAI[1:0]: Event FIFO acknowledge index */
+#define FDCAN_TXEFA_EFAI_SHIFT			0
+#define FDCAN_TXEFA_EFAI_MASK			0x1F
+
 BEGIN_DECLS
 
 void fdcan_init_std_filter_ram(uint32_t canport, uint32_t flssa, uint8_t lss);

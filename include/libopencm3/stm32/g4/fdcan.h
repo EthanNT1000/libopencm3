@@ -193,6 +193,37 @@ LGPL License Terms @ref lgpl_license
 #define FDCAN_ILS_PERR					(1 << 6)
 /**@}*/
 
+/** BIDX[2:0]: Buffer index */
+#define FDCAN_HPMS_BIDX_SHIFT			0
+#define FDCAN_HPMS_BIDX_MASK			0x7
+
+/** MSI[1:0]: Message storage indicator */
+#define FDCAN_HPMS_MSI_SHIFT			6
+#define FDCAN_HPMS_MSI_MASK				0x3
+
+/** FIDX[4:0]: Filter index */
+#define FDCAN_HPMS_FIDX_SHIFT			8
+#define FDCAN_HPMS_FIDX_MASK			0x1F
+
+#define FDCAN_HPMS_FLS					(1 << 15)
+
+/** TBSA[13:0] Tx buffers start address */
+#define FDCAN_TXBC_TBSA_SHIFT 			2
+#define FDCAN_TXBC_TBSA_MASK			0x3FFF
+
+/** NDTB[5:0] Number of dedicated transmit buffers */
+#define FDCAN_TXBC_NDTB_SHIFT 			16
+#define FDCAN_TXBC_NDTB_MASK			0x3F
+
+/** TFQS[5:0] Transmit FIFO/queue size */
+#define FDCAN_TXBC_TFQS_SHIFT 			24
+#define FDCAN_TXBC_TFQS_MASK			0x3F
+
+#define FDCAN_TXBC_TFQM					(1 << 30)
+
+/** EFAI[1:0]: Event FIFO acknowledge index */
+#define FDCAN_TXEFA_EFAI_SHIFT			0
+#define FDCAN_TXEFA_EFAI_MASK			0x3
 
 BEGIN_DECLS
 

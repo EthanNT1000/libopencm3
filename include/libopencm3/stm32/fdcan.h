@@ -274,20 +274,6 @@
 #define FDCAN_XIDAM_EIDM_MASK			0x1FFFFFFF
 
 
-/** BIDX[2:0]: Buffer index */
-#define FDCAN_HPMS_BIDX_SHIFT			0
-#define FDCAN_HPMS_BIDX_MASK			0x7
-
-/** MSI[1:0]: Message storage indicator */
-#define FDCAN_HPMS_MSI_SHIFT			6
-#define FDCAN_HPMS_MSI_MASK				0x3
-
-/** FIDX[4:0]: Filter index */
-#define FDCAN_HPMS_FIDX_SHIFT			8
-#define FDCAN_HPMS_FIDX_MASK			0x1F
-
-#define FDCAN_HPMS_FLS					(1 << 15)
-
 /** Fill level of Rx FIFOs */
 #define FDCAN_RXFIFO_FL_SHIFT			0
 
@@ -340,8 +326,6 @@
 /** R1AI[2:0]: Rx FIFO 1 acknowledge index */
 #define FDCAN_RXF1A_R1AI_SHIFT			FDCAN_RXFIFO_AI_SHIFT
 #define FDCAN_RXF1A_R1AI_MASK			FDCAN_RXFIFO_AI_MASK
-
-#define FDCAN_TXBC_TFQM					(1 << 24)
 
 /** TFFL[2:0]: Tx FIFO free level */
 #define FDCAN_TXFQS_TFFL_SHIFT			0
@@ -427,10 +411,6 @@
 
 #define FDCAN_TXEFS_EFF					(1 << 24)
 #define FDCAN_TXEFS_TEF					(1 << 25)
-
-/** EFAI[1:0]: Event FIFO acknowledge index */
-#define FDCAN_TXEFA_EFAI_SHIFT			0
-#define FDCAN_TXEFA_EFAI_MASK			0x3
 
 
 /* --- FD-CAN memory block defines------------------------------------------ */
