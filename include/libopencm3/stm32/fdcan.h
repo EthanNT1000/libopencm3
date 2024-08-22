@@ -265,35 +265,6 @@
 #define FDCAN_TDCR_TDCO_SHIFT			8
 #define FDCAN_TDCR_TDCO_MASK			0x7F
 
-/** @defgroup fdcan_ie FDCAN interrupt enable flags
- * @{
- */
-#define FDCAN_IE_RF0NE					(1 << 0)
-#define FDCAN_IE_RF0FE					(1 << 1)
-#define FDCAN_IE_RF0LE					(1 << 2)
-#define FDCAN_IE_RF1NE					(1 << 3)
-#define FDCAN_IE_RF1FE					(1 << 4)
-#define FDCAN_IE_RF1LE					(1 << 5)
-#define FDCAN_IE_HPME					(1 << 6)
-#define FDCAN_IE_TCE					(1 << 7)
-#define FDCAN_IE_TCFE					(1 << 8)
-#define FDCAN_IE_TFEE					(1 << 9)
-#define FDCAN_IE_TEFNE					(1 << 10)
-#define FDCAN_IE_TEFFE					(1 << 11)
-#define FDCAN_IE_TEFLE					(1 << 12)
-#define FDCAN_IE_TSWE					(1 << 13)
-#define FDCAN_IE_MRAFE					(1 << 14)
-#define FDCAN_IE_TOOE					(1 << 15)
-#define FDCAN_IE_ELOE					(1 << 16)
-#define FDCAN_IE_EPE					(1 << 17)
-#define FDCAN_IE_EWE					(1 << 18)
-#define FDCAN_IE_BOE					(1 << 19)
-#define FDCAN_IE_WDIE					(1 << 20)
-#define FDCAN_IE_PEAE					(1 << 21)
-#define FDCAN_IE_PEDE					(1 << 22)
-#define FDCAN_IE_ARAE					(1 << 23)
-/**@}*/
-
 /** @defgroup fdcan_ils FDCAN_ILS interrupt line select flags
  * @{
  */
