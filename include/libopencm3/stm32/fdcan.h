@@ -142,7 +142,7 @@
 #define FDCAN_RWD_WDC_MASK				0xFF
 
 /** WDV[7:0]: RAM watchdog actual value */
-#define FDCAN_RWD_WDV_SHIFT				7
+#define FDCAN_RWD_WDV_SHIFT				8
 #define FDCAN_RWD_WDV_MASK				0xFF
 
 /** @defgroup fdcan_cccr FDCAN CC control register bits
