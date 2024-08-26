@@ -98,6 +98,10 @@ LGPL License Terms @ref lgpl_license
 #define FDCAN_TTCSM(can_base)			MMIO32(can_base + 0x0140)
 #define FDCAN_TTTS(can_base)			MMIO32(can_base + 0x0300)
 
+#define FDCAN_CCU_IE					MMIO32(CAN_CCU_BASE + 0x0014)
+#define FDCAN_CCU_IR					MMIO32(CAN_CCU_BASE + 0x0010)
+#define FDCAN_CCU_CWD					MMIO32(CAN_CCU_BASE + 0x000C)
+#define FDCAN_CCU_CSTAT					MMIO32(CAN_CCU_BASE + 0x0008)
 #define FDCAN_CCU_CCFG					MMIO32(CAN_CCU_BASE + 0x0004)
 #define FDCAN_CCU_CREL					MMIO32(CAN_CCU_BASE + 0x0000)
 
@@ -139,9 +143,15 @@ LGPL License Terms @ref lgpl_license
 #define FDCAN_TXBC_TFQS_MASK			0x3F
 #define FDCAN_TXBC_TFQS_SHIFT			24
 
-/** TBSA[7:0]: Transmit buffer start address */
+/** TBSA[13:0]: Transmit buffer start address */
 #define FDCAN_TXBC_TBSA_MASK			FDCAN_FXSA_MASK
 #define FDCAN_TXBC_TBSA_SHIFT			FDCAN_FXSA_SHIFT
+
+/** NDTB[5:0] Number of dedicated transmit buffers */
+#define FDCAN_TXBC_NDTB_SHIFT 			16
+#define FDCAN_TXBC_NDTB_MASK			0x3F
+
+#define FDCAN_TXBC_TFQM					(1 << 30)
 
 #define FDCAN_TXEFC_EFS_MASK			0x3F
 #define FDCAN_TXEFC_EFS_SHIFT			16
@@ -359,20 +369,6 @@ LGPL License Terms @ref lgpl_license
 
 #define FDCAN_HPMS_FLS					(1 << 15)
 
-/** TBSA[13:0] Tx buffers start address */
-#define FDCAN_TXBC_TBSA_SHIFT 			2
-#define FDCAN_TXBC_TBSA_MASK			0x3FFF
-
-/** NDTB[5:0] Number of dedicated transmit buffers */
-#define FDCAN_TXBC_NDTB_SHIFT 			16
-#define FDCAN_TXBC_NDTB_MASK			0x3F
-
-/** TFQS[5:0] Transmit FIFO/queue size */
-#define FDCAN_TXBC_TFQS_SHIFT 			24
-#define FDCAN_TXBC_TFQS_MASK			0x3F
-
-#define FDCAN_TXBC_TFQM					(1 << 30)
-
 /** EFAI[1:0]: Event FIFO acknowledge index */
 #define FDCAN_TXEFA_EFAI_SHIFT			0
 #define FDCAN_TXEFA_EFAI_MASK			0x1F
@@ -380,6 +376,10 @@ LGPL License Terms @ref lgpl_license
 /** fdcan_standard_filter  */
 #define FDCAN_SFID2_SHIFT				0
 #define FDCAN_SFID2_MASK				0xFFFF
+
+
+/** FDCAN extended message ID filter element, Store into Rx buffer, configuration of EFT[1:0] ignored */
+#define FDCAN_EFEC_RX_BUFFER			0x7
 
 BEGIN_DECLS
 
