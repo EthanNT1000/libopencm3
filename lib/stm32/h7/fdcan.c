@@ -11,8 +11,8 @@
  * Device is equipped with two FDCAN peripherals residing in one FDCAN block. The peripherals
  * support both CAN 2.0 A and B standard and Bosch FDCAN standard. FDCAN frame format and
  * bitrate switching is supported. The peripheral has several filters for incoming messages that
- * can be distributed between two FIFOs and transmit buffer all of configurable amount of 
- * entries. For transmitted messages it is possible to opt for event notification once message 
+ * can be distributed between two FIFOs and transmit buffer all of configurable amount of
+ * entries. For transmitted messages it is possible to opt for event notification once message
  * is transmitted.
  *
  * The FDCAN peripheral present in STM32 H7 is a superset of FDCAN peripheral found in other MCUs
@@ -294,8 +294,8 @@ int fdcan_set_tx_element_size(uint32_t canport, uint8_t txbuf)
  * Note that if you do so, your code won't be compatible with STM32G4 controllers.
  *
  * @param [in] canport FDCAN block base address. See @ref fdcan_block.
- * @param [in] std_filt requested amount of standard ID filter rules (0-28)
- * @param [in] ext_filt requested amount of extended ID filter rules (0-8)
+ * @param [in] std_filt requested amount of standard ID filter rules (0-128), values greater than 128 are interpreted as 128.
+ * @param [in] ext_filt requested amount of extended ID filter rules (0-64), values greater than 128 are interpreted as 64.
  */
 void fdcan_init_filter(uint32_t canport, uint8_t std_filt, uint8_t ext_filt)
 {
@@ -304,10 +304,13 @@ void fdcan_init_filter(uint32_t canport, uint8_t std_filt, uint8_t ext_filt)
 
 	int can_id = FDCAN_BLOCK_ID(canport);
 
+	uint8_t stdFilt = std_filt > 128 ? 128 : std_filt;
+	uint8_t extFilt = ext_filt > 64 ? 64 : ext_filt;
+
 	int lfsofs = 0;
 	int lfeofs = 0;
-	int lfssize = std_filt * sizeof(struct fdcan_standard_filter);
-	int lfesize = ext_filt * sizeof(struct fdcan_extended_filter);
+	int lfssize = stdFilt * sizeof(struct fdcan_standard_filter);
+	int lfesize = extFilt * sizeof(struct fdcan_extended_filter);
 
 	if (can_id == 0) {
 		lfsofs = 0;
@@ -317,8 +320,8 @@ void fdcan_init_filter(uint32_t canport, uint8_t std_filt, uint8_t ext_filt)
 		lfeofs = lfsofs - lfesize;
 	}
 
-	fdcan_init_std_filter_ram(canport, lfsofs, 28);
-	fdcan_init_ext_filter_ram(canport, lfeofs, 8);
+	fdcan_init_std_filter_ram(canport, lfsofs, stdFilt);
+	fdcan_init_ext_filter_ram(canport, lfeofs, extFilt);
 
 	lfssa = fdcan_get_flssa_addr(canport);
 	lfesa = fdcan_get_flesa_addr(canport);
@@ -326,14 +329,14 @@ void fdcan_init_filter(uint32_t canport, uint8_t std_filt, uint8_t ext_filt)
 	/* Only perform initialization of message RAM if there are
 	 * any filters required
 	 */
-	if (std_filt > 0) {
-		for (int q = 0; q < 28; ++q) {
+	if (stdFilt > 0) {
+		for (int q = 0; q < stdFilt; ++q) {
 			lfssa[q].type_id1_conf_id2 = 0;
 		}
 	}
 
-	if (ext_filt > 0) {
-		for (int q = 0; q < 8; ++q) {
+	if (extFilt > 0) {
+		for (int q = 0; q < extFilt; ++q) {
 			lfesa[q].conf_id1 = 0;
 			lfesa[q].type_id2 = 0;
 		}
