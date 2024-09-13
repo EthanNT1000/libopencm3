@@ -316,7 +316,7 @@ void fdcan_init_filter(uint32_t canport, uint8_t std_filt, uint8_t ext_filt)
 		lfsofs = 0;
 		lfeofs = lfssize;
 	} else {
-		lfsofs = CAN_MSG_BASE + CAN_MSG_SIZE - lfssize;
+		lfsofs = CAN_MSG_SIZE - lfssize;
 		lfeofs = lfsofs - lfesize;
 	}
 
