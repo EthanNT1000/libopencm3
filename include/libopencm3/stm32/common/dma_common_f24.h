@@ -574,6 +574,7 @@ void dma_stream_reset(uint32_t dma, uint8_t stream);
 void dma_clear_interrupt_flags(uint32_t dma, uint8_t stream,
 			       uint32_t interrupts);
 bool dma_get_interrupt_flag(uint32_t dma, uint8_t stream, uint32_t interrupt);
+uint32_t dma_get_interrupt_flags(uint32_t dma, uint8_t stream);
 void dma_set_transfer_mode(uint32_t dma, uint8_t stream, uint32_t direction);
 void dma_set_priority(uint32_t dma, uint8_t stream, uint32_t prio);
 void dma_set_memory_size(uint32_t dma, uint8_t stream, uint32_t mem_size);

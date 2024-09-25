@@ -387,6 +387,7 @@ void dma_channel_reset(uint32_t dma, uint8_t channel);
 void dma_clear_interrupt_flags(uint32_t dma, uint8_t channel,
 			       uint32_t interrupts);
 bool dma_get_interrupt_flag(uint32_t dma, uint8_t channel, uint32_t interrupts);
+uint32_t dma_get_interrupt_flags(uint32_t dma, uint8_t channel);
 void dma_enable_mem2mem_mode(uint32_t dma, uint8_t channel);
 void dma_set_priority(uint32_t dma, uint8_t channel, uint32_t prio);
 void dma_set_memory_size(uint32_t dma, uint8_t channel, uint32_t mem_size);

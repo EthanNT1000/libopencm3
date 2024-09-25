@@ -103,6 +103,22 @@ bool dma_get_interrupt_flag(uint32_t dma, uint8_t channel, uint32_t interrupt)
 	return ((DMA_ISR(dma) & flag) > 0);
 }
 
+
+/*---------------------------------------------------------------------------*/
+/** @brief DMA Channel Read Interrupt Flags
+
+The interrupt flag for the channel is returned.
+
+@param[in] dma unsigned int32. DMA controller base address: DMA1 or DMA2
+@param[in] channel unsigned int8. Channel number: @ref dma_ch
+@param[in] interrupt unsigned int32. Interrupt number: @ref dma_if_offset
+@returns uint32_t interrupt flags
+*/
+
+uint32_t dma_get_interrupt_flags(uint32_t dma, uint8_t channel) {
+/* get offset to interrupt flag location in channel field. */
+	return (DMA_ISR(dma) >> DMA_FLAG_OFFSET(channel)) & DMA_FLAGS;
+}
 /*---------------------------------------------------------------------------*/
 /** @brief DMA Channel Enable Memory to Memory Transfers
 
