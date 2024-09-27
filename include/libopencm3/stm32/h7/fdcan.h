@@ -237,19 +237,19 @@ LGPL License Terms @ref lgpl_license
 
 
 #define FDCAN_LFSSA_OFFSET(can_base)	\
-	(FDCAN_SIDFC(can_base) & (FDCAN_SIDFC_FLSSA_MASK << FDCAN_SIDFC_FLSSA_SHIFT))
+	((FDCAN_SIDFC(can_base) >> FDCAN_SIDFC_FLSSA_SHIFT) & FDCAN_SIDFC_FLSSA_MASK)
 
 #define FDCAN_LFESA_OFFSET(can_base)	\
-	(FDCAN_XIDFC(can_base) & (FDCAN_XIDFC_FLESA_MASK << FDCAN_XIDFC_FLESA_SHIFT))
+	((FDCAN_XIDFC(can_base) >> FDCAN_XIDFC_FLESA_SHIFT) & FDCAN_XIDFC_FLESA_MASK)
 
 #define FDCAN_RXFIFO_OFFSET(can_base, fifo_id) \
-	(FDCAN_RXFIC(can_base, fifo_id) & (FDCAN_FXSA_MASK << FDCAN_FXSA_SHIFT))
+	((FDCAN_RXFIC(can_base, fifo_id) >> FDCAN_FXSA_SHIFT) & FDCAN_FXSA_MASK)
 
 #define FDCAN_TXBUF_OFFSET(can_base) \
-	(FDCAN_TXBC(can_base) & (FDCAN_TXBC_TBSA_MASK << FDCAN_TXBC_TBSA_SHIFT))
+	((FDCAN_TXBC(can_base) >> FDCAN_TXBC_TBSA_SHIFT) & FDCAN_TXBC_TBSA_MASK)
 
 #define FDCAN_TXEVT_OFFSET(can_base) \
-	(FDCAN_TXEFC(can_base) & (FDCAN_TXEFC_EFSA_MASK << FDCAN_TXEFC_EFSA_SHIFT))
+	((FDCAN_TXEFC(can_base) >> FDCAN_TXEFC_EFSA_SHIFT) & FDCAN_TXEFC_EFSA_MASK)
 
 
 /** @defgroup fdcan_ir FDCAN interrupt register flags
