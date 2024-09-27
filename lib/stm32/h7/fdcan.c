@@ -148,7 +148,7 @@ void fdcan_init_fifo_ram(uint32_t canport, unsigned fifo_id, uint32_t fxsa, uint
 			| (FDCAN_RXFIC_FISA_MASK << FDCAN_RXFIC_FISA_SHIFT)
 			))
 		| (fxs << FDCAN_RXFIC_FIS_SHIFT)
-		| (fxsa & (FDCAN_RXFIC_FISA_MASK << FDCAN_RXFIC_FISA_SHIFT));
+		| ((fxsa & FDCAN_RXFIC_FISA_MASK) << FDCAN_RXFIC_FISA_SHIFT);
 }
 
 /** Initialize allocation of transmit event block in CAN message RAM.
@@ -168,7 +168,7 @@ void fdcan_init_tx_event_ram(uint32_t canport, uint32_t tesa, uint8_t tes)
 			| (FDCAN_TXEFC_EFSA_MASK << FDCAN_TXEFC_EFSA_SHIFT)
 			))
 		| (tes << FDCAN_TXEFC_EFS_SHIFT)
-		| (tesa & (FDCAN_TXEFC_EFSA_MASK << FDCAN_TXEFC_EFSA_SHIFT));
+		| ((tesa & FDCAN_TXEFC_EFSA_MASK) << FDCAN_TXEFC_EFSA_SHIFT);
 }
 
 /** Initialize allocation of transmit queue block in CAN message RAM.
@@ -188,7 +188,7 @@ void fdcan_init_tx_buffer_ram(uint32_t canport, uint32_t tbsa, uint8_t tbs)
 			| (FDCAN_TXBC_TBSA_MASK << FDCAN_TXBC_TBSA_SHIFT)
 			))
 		| (tbs << FDCAN_TXBC_TFQS_SHIFT)
-		| (tbsa & (FDCAN_TXBC_TBSA_MASK << FDCAN_TXBC_TBSA_SHIFT));
+		| ((tbsa & FDCAN_TXBC_TBSA_MASK) << FDCAN_TXBC_TBSA_SHIFT);
 }
 
 /** Initialize size of data fields in reception buffers.
