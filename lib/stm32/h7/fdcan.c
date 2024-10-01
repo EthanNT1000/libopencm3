@@ -471,4 +471,24 @@ void fdcan_set_fifo_locked_mode(uint32_t canport, bool locked)
 	}
 }
 
+/** Return ID of next free Tx buffer.
+ *
+ * Examines transmit buffer allocation in message RAM
+ * and returns ID of buffer, which is free.
+ *
+ * @param [in] canport FDCAN block base address. See @ref fdcan_block.
+ * @returns Non-negative number ID of Tx buffer which is free,
+ * or FDCAN_E_BUSY if no Tx buffer is available
+ */
+int fdcan_get_free_txbuf(uint32_t canport)
+{
+	uint8_t size = (FDCAN_TXBC(canport) >> FDCAN_TXBC_TFQS_SHIFT) & FDCAN_TXBC_TFQS_MASK;
+
+	for (uint8_t i = 0; i < size; i++) {
+		if ((FDCAN_TXBRP(canport) & 1 << i) == 0) {
+			return i;
+		}
+	}
+	return FDCAN_E_BUSY;
+}
 /**@}*/

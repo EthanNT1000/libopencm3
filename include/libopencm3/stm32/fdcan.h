@@ -716,6 +716,7 @@ unsigned fdcan_get_txbuf_element_size(uint32_t canport);
 void fdcan_set_fifo_locked_mode(uint32_t canport, bool locked);
 uint32_t fdcan_length_to_dlc(uint8_t length);
 uint8_t fdcan_dlc_to_length(uint32_t dlc);
+int fdcan_get_free_txbuf(uint32_t canport);
 
 END_DECLS
 
