@@ -170,3 +170,29 @@ void spi_set_half_duplex_mode(uint32_t spi) {
     value |= (SPI_CFG2_COMM_HALF_DUPLEX << SPI_CFG2_COMM_SHIFT);
     SPI_CFG2(spi) = value;
 }
+
+/**
+ * @brief SPI data size
+ * Set the data size of each SPI transfer
+ * @param spi SPI peripheral identifier
+ * @param size SPI data size
+ */
+void spi_set_data_size(uint32_t spi, uint32_t size) {
+    if (size > SPI_CFG1_DSIZE_32BITS)
+        return;
+    uint32_t reg32 = SPI_CFG1(spi) & ~(SPI_CFG1_DSIZE_MASK << SPI_CFG1_DSIZE_SHIFT);
+    SPI_CFG1(spi) = reg32 | (size << SPI_CFG1_DSIZE_SHIFT);
+}
+
+/**
+ * @brief SPI FIFO threshold level
+ * Set the level of SPI FIFO threshold
+ * @param spi SPI peripheral identifier
+ * @param level FIFO threshold level
+ */
+void spi_set_fifo_threshold_level(uint32_t spi, uint32_t level) {
+    if (level > SPI_CFG1_FTHLV_16DATA)
+        return;
+    uint32_t reg32 = SPI_CFG1(spi) & ~(SPI_CFG1_FTHLV_MASK << SPI_CFG1_FTHLV_SHIFT);
+    SPI_CFG1(spi) = reg32 | (level << SPI_CFG1_FTHLV_SHIFT);
+}

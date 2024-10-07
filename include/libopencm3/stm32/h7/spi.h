@@ -783,7 +783,8 @@ void spi_enable_rx_dma(uint32_t spi);
 void spi_disable_rx_dma(uint32_t spi);
 bool spi_is_rx_dma_enabled(uint32_t spi);
 void spi_set_standard_mode(uint32_t spi, uint8_t mode);
-
+void spi_set_data_size(uint32_t spi, uint32_t size);
+void spi_set_fifo_threshold_level(uint32_t spi, uint32_t level);
 END_DECLS
 
 #endif
