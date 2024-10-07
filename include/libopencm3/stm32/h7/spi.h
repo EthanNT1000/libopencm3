@@ -25,6 +25,7 @@ LGPL License Terms @ref lgpl_license
 #define LIBOPENCM3_SPI_H
 
 #include <libopencm3/stm32/memorymap.h>
+#include <libopencm3/cm3/common.h>
 
 /**@{*/
 
@@ -368,17 +369,30 @@ It allows to configure SS output between two consecutive data transfers */
  * @brief SPI/I2S interrupt enable register (SPIx_IER)
  */
 #define SPI_IER(spi_base)           MMIO32((spi_base) + 0x10)
-#define SPI_IER_RXPIE           (1 << 0)  /* RXP Interrupt Enable */
-#define SPI_IER_TXPIE           (1 << 1)  /* TXP Interrupt Enable */
-#define SPI_IER_DXPIE           (1 << 2)  /* DXP interrupt Enable */
-#define SPI_IER_EOTIE           (1 << 3)  /* EOT, SUSP and TXC interrupt enable */
-#define SPI_IER_TXTFIE          (1 << 4)  /* TXTF Interrupt Enable */
-#define SPI_IER_UDRIE           (1 << 5)  /* UDR Interrupt Enable */
+/* Data received in RxFIFO (one data packet available - FIFO threshold) */
+#define SPI_IER_RXPIE           (1 << 0)
+/* TxFIFO ready to be loaded (space available for one data packet - FIFO threshold)*/
+#define SPI_IER_TXPIE           (1 << 1)
+/* Both TXP and RXP active */
+#define SPI_IER_DXPIE           (1 << 2)
+/* End Of Transfer (EOT) (full transfer sequence completed - based on TSIZE value) */
+/* Master mode suspended (SUSP) */
+/* TxFIFO transmission complete (TxFIFO empty) */
+#define SPI_IER_EOTIE           (1 << 3)
+/* Transmission Transfer Filled */
+#define SPI_IER_TXTFIE          (1 << 4)
+/* Underrun */
+#define SPI_IER_UDRIE           (1 << 5)
+/* Overrun */
 #define SPI_IER_OVRIE           (1 << 6)  /* OVR Interrupt Enable */
-#define SPI_IER_CRCEIE          (1 << 7)  /* CRC Error Interrupt Enable */
-#define SPI_IER_TIFREIE         (1 << 8)  /* TI Frame Format Error Interrupt Enable */
-#define SPI_IER_MODFIE          (1 << 9)  /* Mode Fault Interrupt Enable */
-#define SPI_IER_TSERFIE         (1 << 10) /* Additional number of transactions reload interrupt enable */
+/* CRC Error */
+#define SPI_IER_CRCEIE          (1 << 7)
+/* TI Frame Format Error Interrupt Enable */
+#define SPI_IER_TIFREIE         (1 << 8)
+/* Mode Fault Interrupt Enable */
+#define SPI_IER_MODFIE          (1 << 9)
+/* Additional number of transactions reload interrupt enable */
+#define SPI_IER_TSERFIE         (1 << 10)
 
 // -----------------------------------------------------------------------------------------
 /**
@@ -702,5 +716,74 @@ Read access of this register less than the configured data size is forbidden.
  * 1: Master clock output is enabled
  */
 #define SPI_I2SCFGR_MCKOE       (1 << 25)
+
+BEGIN_DECLS
+
+void spi_reset(uint32_t spi_peripheral);
+void spi_enable(uint32_t spi);
+void spi_disable(uint32_t spi);
+uint16_t spi_clean_disable(uint32_t spi);
+
+void spi_write_byte(uint32_t spi, uint8_t data);
+void spi_write_half_word(uint32_t spi, uint16_t data);
+void spi_write_word(uint32_t spi, uint32_t data);
+void spi_send_byte(uint32_t spi, uint8_t data);
+void spi_send_half_word(uint32_t spi, uint16_t data);
+void spi_send_word(uint32_t spi, uint32_t data);
+
+uint8_t spi_read_byte(uint32_t spi);
+uint16_t spi_read_half_word(uint32_t spi);
+uint32_t spi_read_word(uint32_t spi);
+
+uint8_t spi_xfer_byte(uint32_t spi, uint8_t data);
+uint16_t spi_xfer_half_word(uint32_t spi, uint16_t data);
+uint32_t spi_xfer_word(uint32_t spi, uint32_t data);
+
+// void spi_set_bidirectional_mode(uint32_t spi);
+// void spi_set_unidirectional_mode(uint32_t spi);
+// void spi_set_bidirectional_receive_only_mode(uint32_t spi);
+// void spi_set_bidirectional_transmit_only_mode(uint32_t spi);
+// void spi_set_receive_only_mode(uint32_t spi);
+
+void spi_set_full_duplex_mode(uint32_t spi);
+void spi_set_simplex_transmitter_mode(uint32_t spi);
+void spi_set_simplex_receiver_mode(uint32_t spi);
+void spi_set_half_duplex_mode(uint32_t spi);
+
+void spi_enable_crc(uint32_t spi);
+void spi_disable_crc(uint32_t spi);
+// void spi_set_next_tx_from_buffer(uint32_t spi);
+// void spi_set_next_tx_from_crc(uint32_t spi);
+
+void spi_disable_software_slave_management(uint32_t spi);
+void spi_enable_software_slave_management(uint32_t spi);
+void spi_set_nss_high(uint32_t spi);
+void spi_set_nss_low(uint32_t spi);
+void spi_send_lsb_first(uint32_t spi);
+void spi_send_msb_first(uint32_t spi);
+void spi_set_baudrate_prescaler(uint32_t spi, uint8_t baudrate);
+void spi_set_master_mode(uint32_t spi);
+void spi_set_slave_mode(uint32_t spi);
+void spi_set_clock_polarity_1(uint32_t spi);
+void spi_set_clock_polarity_0(uint32_t spi);
+void spi_set_clock_phase_1(uint32_t spi);
+void spi_set_clock_phase_0(uint32_t spi);
+void spi_enable_tx_buffer_empty_interrupt(uint32_t spi);
+void spi_disable_tx_buffer_empty_interrupt(uint32_t spi);
+void spi_enable_rx_buffer_not_empty_interrupt(uint32_t spi);
+void spi_disable_rx_buffer_not_empty_interrupt(uint32_t spi);
+// void spi_enable_error_interrupt(uint32_t spi);
+// void spi_disable_error_interrupt(uint32_t spi);
+void spi_enable_ss_output(uint32_t spi);
+void spi_disable_ss_output(uint32_t spi);
+void spi_enable_tx_dma(uint32_t spi);
+void spi_disable_tx_dma(uint32_t spi);
+bool spi_is_tx_dma_enabled(uint32_t spi);
+void spi_enable_rx_dma(uint32_t spi);
+void spi_disable_rx_dma(uint32_t spi);
+bool spi_is_rx_dma_enabled(uint32_t spi);
+void spi_set_standard_mode(uint32_t spi, uint8_t mode);
+
+END_DECLS
 
 #endif

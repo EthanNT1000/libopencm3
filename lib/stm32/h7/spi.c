@@ -1,2 +1,172 @@
 #include <libopencm3/stm32/spi.h>
 
+/**
+ * @brief SPI Data Write.
+ * Data is written to the SPI interface.
+ * @param spi SPI peripheral identifier
+ * @param data Data to write
+ */
+void spi_write_byte(uint32_t spi, uint8_t data) {
+    SPI_TXDR_BYTE(spi) = data;
+}
+
+/**
+ * @brief SPI Data Write.
+ * Data is written to the SPI interface.
+ * @param spi SPI peripheral identifier
+ * @param data Data to write
+ */
+void spi_write_half_word(uint32_t spi, uint16_t data) {
+    SPI_TXDR_HALF_WORD(spi) = data;
+}
+
+/**
+ * @brief SPI Data Write.
+ * Data is written to the SPI interface.
+ * @param spi SPI peripheral identifier
+ * @param data Data to write
+ */
+void spi_write_word(uint32_t spi, uint32_t data) {
+    SPI_TXDR_WORD(spi) = data;
+}
+
+/**
+ * @brief SPI Data Write with Blocking.
+ * Data is written to the SPI interface if TX FIFO is available
+
+ * @param spi SPI peripheral identifier
+ * @param data Data to write
+ */
+void spi_send_byte(uint32_t spi, uint8_t data) {
+    while (!(SPI_SR(spi) & SPI_SR_TXP));  // wait until TX fifo available
+    SPI_TXDR_BYTE(spi) = data;
+}
+
+/**
+ * @brief SPI Data Write with Blocking.
+ * Data is written to the SPI interface if TX FIFO is available
+
+ * @param spi SPI peripheral identifier
+ * @param data Data to write
+ */
+void spi_send_half_word(uint32_t spi, uint16_t data) {
+    while (!(SPI_SR(spi) & SPI_SR_TXP));  // wait until TX fifo available
+    SPI_TXDR_HALF_WORD(spi) = data;
+}
+
+/**
+ * @brief SPI Data Write with Blocking.
+ * Data is written to the SPI interface if TX FIFO is available
+
+ * @param spi SPI peripheral identifier
+ * @param data Data to write
+ */
+void spi_send_word(uint32_t spi, uint32_t data) {
+    while (!(SPI_SR(spi) & SPI_SR_TXP));  // wait until TX fifo available
+    SPI_TXDR_WORD(spi) = data;
+}
+
+/**
+ * @brief SPI Data read.
+ * Read the data from the SPI interface.
+ * @param spi SPI peripheral identifier
+ * @return uint8_t Data to read
+ */
+uint8_t spi_read_byte(uint32_t spi) {
+    while (!(SPI_SR(spi) & SPI_SR_RXP));  // RxFIFO not empty
+    return SPI_RXDR_BYTE(spi);
+}
+
+/**
+ * @brief SPI Data read.
+ * Read the data from the SPI interface.
+ * @param spi SPI peripheral identifier
+ * @return uint8_t Data to read
+ */
+uint16_t spi_read_half_word(uint32_t spi) {
+    while (!(SPI_SR(spi) & SPI_SR_RXP));  // RxFIFO not empty
+    return SPI_RXDR_HALF_WORD(spi);
+}
+
+/**
+ * @brief SPI Data read.
+ * Read the data from the SPI interface.
+ * @param spi SPI peripheral identifier
+ * @return uint8_t Data to read
+ */
+uint32_t spi_read_word(uint32_t spi) {
+    while (!(SPI_SR(spi) & SPI_SR_RXP));  // RxFIFO not empty
+    return SPI_RXDR_WORD(spi);
+}
+
+/**
+ * @brief SPI data transfer
+ * Write and read the data to SPI interface
+ * @param spi SPI peripheral identifier
+ * @param data Data to write
+ * @return uint8_t Data to read
+ */
+uint8_t spi_xfer_byte(uint32_t spi, uint8_t data) {
+    spi_send_byte(spi, data);
+    return spi_read_byte(spi);
+}
+
+/**
+ * @brief SPI data transfer
+ * Write and read the data to SPI interface
+ * @param spi SPI peripheral identifier
+ * @param data Data to write
+ * @return uint16_t Data to read
+ */
+uint16_t spi_xfer_half_word(uint32_t spi, uint16_t data) {
+    spi_send_half_word(spi, data);
+    return spi_read_half_word(spi);
+}
+
+/**
+ * @brief SPI data transfer
+ * Write and read the data to SPI interface
+ * @param spi SPI peripheral identifier
+ * @param data Data to write
+ * @return uint32_t Data to read
+ */
+uint32_t spi_xfer_word(uint32_t spi, uint32_t data) {
+    spi_send_word(spi, data);
+    return spi_read_word(spi);
+}
+
+/**
+ * @brief SPI communication mode
+ * Set the communication mode to simplex transmitter.
+ * @param spi SPI peripheral identifier
+ */
+void spi_set_simplex_transmitter_mode(uint32_t spi) {
+    uint32_t value = SPI_CFG2(spi);
+    value &= ~(SPI_CFG2_COMM_MASK << SPI_CFG2_COMM_SHIFT);
+    value |= (SPI_CFG2_COMM_SIMPLEX_TRANS << SPI_CFG2_COMM_SHIFT);
+    SPI_CFG2(spi) = value;
+}
+
+/**
+ * @brief SPI communication mode
+ * Set the communication mode to simplex receiver.
+ * @param spi SPI peripheral identifier
+ */
+void spi_set_simplex_receiver_mode(uint32_t spi) {
+    uint32_t value = SPI_CFG2(spi);
+    value &= ~(SPI_CFG2_COMM_MASK << SPI_CFG2_COMM_SHIFT);
+    value |= (SPI_CFG2_COMM_SIMPLEX_RECV << SPI_CFG2_COMM_SHIFT);
+    SPI_CFG2(spi) = value;
+}
+
+/**
+ * @brief SPI communication mode
+ * Set the communication mode to half duplex.
+ * @param spi SPI peripheral identifier
+ */
+void spi_set_half_duplex_mode(uint32_t spi) {
+    uint32_t value = SPI_CFG2(spi);
+    value &= ~(SPI_CFG2_COMM_MASK << SPI_CFG2_COMM_SHIFT);
+    value |= (SPI_CFG2_COMM_HALF_DUPLEX << SPI_CFG2_COMM_SHIFT);
+    SPI_CFG2(spi) = value;
+}
