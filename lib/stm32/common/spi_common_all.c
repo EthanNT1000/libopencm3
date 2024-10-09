@@ -399,7 +399,7 @@ void spi_set_full_duplex_mode(uint32_t spi)
 #if defined(SPI_CR1_RXONLY)
 	SPI_CR1(spi) &= ~SPI_CR1_RXONLY;
 #elif defined(SPI_CFG2_COMM_MASK)
-	SPI_CFG2(spi) &= (SPI_CFG2_COMM_MASK << SPI_CFG2_COMM_SHIFT);
+	SPI_CFG2(spi) &= ~(SPI_CFG2_COMM_MASK << SPI_CFG2_COMM_SHIFT);
 #else
 	#error "SPI register list not found"
 #endif
@@ -570,7 +570,7 @@ void spi_set_master_mode(uint32_t spi)
 #if defined(SPI_CR1_MSTR)
 	SPI_CR1(spi) |= SPI_CR1_MSTR;
 #elif defined(SPI_CFG2_MASTER)
-	SPI_CFG1(spi) |= SPI_CFG2_MASTER;
+	SPI_CFG2(spi) |= SPI_CFG2_MASTER;
 #else
 	#error "SPI register list not found"
 #endif
@@ -587,7 +587,7 @@ void spi_set_slave_mode(uint32_t spi)
 #if defined(SPI_CR1_MSTR)
 	SPI_CR1(spi) &= ~SPI_CR1_MSTR;
 #elif defined(SPI_CFG2_MASTER)
-	SPI_CFG1(spi) &= ~SPI_CFG2_MASTER;
+	SPI_CFG2(spi) &= ~SPI_CFG2_MASTER;
 #else
 	#error "SPI register list not found"
 #endif
@@ -932,7 +932,7 @@ void spi_set_standard_mode(uint32_t spi, uint8_t mode)
 	SPI_CR1(spi) = reg32 | mode;
 #elif defined(SPI_CFG2_CPOL)
 	reg32 = SPI_CFG2(spi) & ~(SPI_CFG2_CPOL | SPI_CFG2_CPHA);
-	reg32 = reg32 | (mode << 24);
+	SPI_CFG2(spi) = reg32 | (mode << 24);
 #else
 	#error "SPI register list not found"
 #endif
