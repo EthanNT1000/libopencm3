@@ -136,6 +136,17 @@ uint32_t spi_xfer_word(uint32_t spi, uint32_t data) {
 }
 
 /**
+ * @brief Set SPI transfer data size
+ * SPI must be disabled while calling this API
+ *
+ * @param spi SPI peripheral identifier
+ * @param size SPI tansfer data size
+ */
+void spi_set_transfer_size(uint32_t spi, uint16_t size) {
+    SPI_CR2(spi) = (SPI_CR2(SPI5) & ~(SPI_CR2_TSIZE_MASK)) | size;
+}
+
+/**
  * @brief Start SPI master data transfer
  * @param spi SPI peripheral identifier
  */
