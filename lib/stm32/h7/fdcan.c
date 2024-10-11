@@ -181,7 +181,7 @@ void fdcan_init_tx_event_ram(uint32_t canport, uint32_t tesa, uint8_t tes)
  * @param [in] ndtb Number of dedicated transmit buffers
  * @param [in] tfqs Transmit FIFO/queue size.
  */
-void fdcan_init_tx_buffer_ram(uint32_t canport, uint8_t tbsa, uint8_t ndtb, uint8_t tfqs)
+void fdcan_init_tx_buffer_ram(uint32_t canport, uint16_t tbsa, uint8_t ndtb, uint8_t tfqs)
 {
 	FDCAN_TXBC(canport) = (FDCAN_TXBC(canport)
 		& ~(
