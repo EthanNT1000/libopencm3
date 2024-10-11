@@ -740,6 +740,7 @@ uint16_t spi_xfer_half_word(uint32_t spi, uint16_t data);
 uint32_t spi_xfer_word(uint32_t spi, uint32_t data);
 void spi_set_transfer_size(uint32_t spi, uint16_t size);
 void spi_master_transfer_start(uint32_t spi);
+void spi_master_transfer_suspend(uint32_t spi);
 // void spi_set_bidirectional_mode(uint32_t spi);
 // void spi_set_unidirectional_mode(uint32_t spi);
 // void spi_set_bidirectional_receive_only_mode(uint32_t spi);

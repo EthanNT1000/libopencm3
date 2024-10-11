@@ -155,6 +155,14 @@ void spi_master_transfer_start(uint32_t spi) {
 }
 
 /**
+ * @brief Suspend SPI master data transfer
+ * @param spi SPI peripheral identifier
+ */
+void spi_master_transfer_suspend(uint32_t spi) {
+    SPI_CR1(spi) |= SPI_CR1_CSUSP;
+}
+
+/**
  * @brief SPI communication mode
  * Set the communication mode to simplex transmitter.
  * @param spi SPI peripheral identifier
