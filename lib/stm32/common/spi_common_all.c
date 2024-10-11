@@ -560,6 +560,24 @@ void spi_set_baudrate_prescaler(uint32_t spi, uint8_t baudrate)
 }
 
 /*---------------------------------------------------------------------------*/
+/** @brief SPI get the Baudrate Prescaler
+
+@param[in] spi Unsigned int32. SPI peripheral identifier @ref spi_reg_base.
+@param[in] baudrate Unsigned int8. Baudrate prescale value @ref spi_br_pre.
+*/
+
+uint8_t spi_get_baudrate_prescaler(uint32_t spi)
+{
+#if defined(SPI_CR1_BR_FPCLK_DIV_2)
+	return (SPI_CR1(spi) >> 3) & 0x7;
+#elif defined(SPI_CFG1_MBR_DIV2)
+	return (SPI_CFG1(spi) >> SPI_CFG1_MBR_SHIFT) & SPI_CFG1_MBR_MASK;
+#else
+	#error "SPI register list not found"
+#endif
+}
+
+/*---------------------------------------------------------------------------*/
 /** @brief SPI Set to Master Mode
 
 @param[in] spi Unsigned int32. SPI peripheral identifier @ref spi_reg_base.

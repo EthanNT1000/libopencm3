@@ -764,6 +764,7 @@ void spi_set_nss_low(uint32_t spi);
 void spi_send_lsb_first(uint32_t spi);
 void spi_send_msb_first(uint32_t spi);
 void spi_set_baudrate_prescaler(uint32_t spi, uint8_t baudrate);
+uint8_t spi_get_baudrate_prescaler(uint32_t spi);
 void spi_set_master_mode(uint32_t spi);
 void spi_set_slave_mode(uint32_t spi);
 void spi_set_clock_polarity_1(uint32_t spi);
