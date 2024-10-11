@@ -178,16 +178,19 @@ void fdcan_init_tx_event_ram(uint32_t canport, uint32_t tesa, uint8_t tes)
  * nor checking on address provided.
  * @param [in] canport FDCAN block base address. See @ref fdcan_block.
  * @param [in] tbsa block start address offset in message RAM
- * @param [in] tbs number of elements to assign
+ * @param [in] ndtb Number of dedicated transmit buffers
+ * @param [in] tfqs Transmit FIFO/queue size.
  */
-void fdcan_init_tx_buffer_ram(uint32_t canport, uint32_t tbsa, uint8_t tbs)
+void fdcan_init_tx_buffer_ram(uint32_t canport, uint8_t tbsa, uint8_t ndtb, uint8_t tfqs)
 {
 	FDCAN_TXBC(canport) = (FDCAN_TXBC(canport)
 		& ~(
 			(FDCAN_TXBC_TFQS_MASK << FDCAN_TXBC_TFQS_SHIFT)
+			| (FDCAN_TXBC_NDTB_MASK << FDCAN_TXBC_NDTB_SHIFT)
 			| (FDCAN_TXBC_TBSA_MASK << FDCAN_TXBC_TBSA_SHIFT)
 			))
-		| (tbs << FDCAN_TXBC_TFQS_SHIFT)
+		| (tfqs << FDCAN_TXBC_TFQS_SHIFT)
+		| (ndtb << FDCAN_TXBC_NDTB_SHIFT)
 		| ((tbsa & FDCAN_TXBC_TBSA_MASK) << FDCAN_TXBC_TBSA_SHIFT);
 }
 
@@ -413,7 +416,7 @@ int fdcan_start(uint32_t canport, uint32_t timeout)
 			fdcan_init_tx_event_ram(canport,
 					FDCAN_RXFIFO_OFFSET(canport, 1) + fifo1_size, 3);
 			fdcan_init_tx_buffer_ram(canport,
-					FDCAN_TXEVT_OFFSET(canport) + txevt_size, 3);
+					FDCAN_TXEVT_OFFSET(canport) + txevt_size, 3, 0);
 		} else {
 			/* LFESA might be uninitialized. In such case
 			 * we forge it's address at the end of MSG RAM
@@ -435,7 +438,7 @@ int fdcan_start(uint32_t canport, uint32_t timeout)
 			fdcan_init_tx_event_ram(canport,
 					FDCAN_RXFIFO_OFFSET(canport, 1) - txevt_size, 3);
 			fdcan_init_tx_buffer_ram(canport,
-					FDCAN_TXEVT_OFFSET(canport) - txbuf_size, 3);
+					FDCAN_TXEVT_OFFSET(canport) - txbuf_size, 3, 0);
 		}
 
 	}
