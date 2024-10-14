@@ -560,6 +560,8 @@ enum rcc_periph_clken {
 	RCC_OPAMP       = _REG_BIT(0xEC, 4),
 	RCC_MDIO        = _REG_BIT(0xEC, 5),
 	RCC_FDCAN       = _REG_BIT(0xEC, 8),
+	RCC_TIM23		= _REG_BIT(0xEC, 24),
+	RCC_TIM24		= _REG_BIT(0xEC, 25),
 
 	/* APB2 peripherals */
 	RCC_TIM1        = _REG_BIT(0xF0, 0),
