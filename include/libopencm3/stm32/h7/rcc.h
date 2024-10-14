@@ -158,6 +158,14 @@ LGPL License Terms @ref lgpl_license
 #define RCC_CFGR_MCO_SHIFT        RCC_CFGR_MCO1_SHIFT
 #define RCC_CFGR_MCO_MASK         RCC_CFGR_MCO1_MASK
 
+/* TIMPRE: Timers clocks prescaler selection */
+#define RCC_CFGR_TIMPRE_SHIFT	  15
+#define RCC_CFGR_TIMPRE_MASK	  0x1
+
+/* HRTIMSEL: High Resolution Timer clock prescaler selection */
+#define RCC_CFGR_HRTIMSEL_SHIFT	  14
+#define RCC_CFGR_HRTIMSEL_MASK	  0x1
+
 /* RTCPRE: HSE division factor for RTC clock */
 #define RCC_CFGR_RTCPRE_SHIFT     8
 #define RCC_CFGR_RTCPRE_MASK      0x3f
@@ -223,7 +231,9 @@ LGPL License Terms @ref lgpl_license
 #define RCC_D2CFGR_D2PPRE_DIV16     0x7
 
 #define RCC_D2CFGR_D2PPRE2_SHIFT    8
+#define RCC_D2CFGR_D2PPRE2_MASK     0x7
 #define RCC_D2CFGR_D2PPRE1_SHIFT    4
+#define RCC_D2CFGR_D2PPRE1_MASK     0x7
 #define RCC_D2CFGR_D2PPRE2(ppre)    (ppre << RCC_D2CFGR_D2PPRE2_SHIFT)
 #define RCC_D2CFGR_D2PPRE1(ppre)    (ppre << RCC_D2CFGR_D2PPRE1_SHIFT)
 /**@}*/
@@ -550,6 +560,8 @@ enum rcc_periph_clken {
 	RCC_OPAMP       = _REG_BIT(0xEC, 4),
 	RCC_MDIO        = _REG_BIT(0xEC, 5),
 	RCC_FDCAN       = _REG_BIT(0xEC, 8),
+	RCC_TIM23		= _REG_BIT(0xEC, 24),
+	RCC_TIM24		= _REG_BIT(0xEC, 25),
 
 	/* APB2 peripherals */
 	RCC_TIM1        = _REG_BIT(0xF0, 0),

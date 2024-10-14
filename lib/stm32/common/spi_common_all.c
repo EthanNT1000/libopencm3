@@ -151,22 +151,41 @@ prevents the BSY flag from becoming unreliable.
 
 uint16_t spi_clean_disable(uint32_t spi)
 {
-	/* Wait to receive last data */
-	while (!(SPI_SR(spi) & SPI_SR_RXNE));
+    uint16_t data = 0;
+#if defined(SPI_SR_RXNE)
+    /* Wait to receive last data */
+    while (!(SPI_SR(spi) & SPI_SR_RXNE));
+    data = SPI_DR(spi);
+#elif defined(SPI_SR_RXP)
+    while (!(SPI_SR(spi) & SPI_SR_RXP));
+    do {
+        data = SPI_RXDR_HALF_WORD(spi);
+    } while (SPI_SR(spi) & SPI_SR_RXP);
+#else
+    #error "SPI register list not found"
+#endif
 
-	uint16_t data = SPI_DR(spi);
+#if defined(SPI_SR_TXE)
+    /* Wait to transmit last data */
+    while (!(SPI_SR(spi) & SPI_SR_TXE));
 
-	/* Wait to transmit last data */
-	while (!(SPI_SR(spi) & SPI_SR_TXE));
+    /* Wait until not busy */
+    while (SPI_SR(spi) & SPI_SR_BSY);
+#elif defined(SPI_SR_TXP)
+    /* Wait to transmit last data */
+    while (!(SPI_SR(spi) & SPI_SR_TXP));
 
-	/* Wait until not busy */
-	while (SPI_SR(spi) & SPI_SR_BSY);
+    /* Wait until not busy */
+    while (!(SPI_SR(spi) & SPI_SR_EOT));
+#else
+    #error "SPI register list not found"
+#endif
+    SPI_CR1(spi) &= ~SPI_CR1_SPE;
 
-	SPI_CR1(spi) &= ~SPI_CR1_SPE;
-
-	return data;
+    return data;
 }
 
+#if defined(SPI_DR)
 /*---------------------------------------------------------------------------*/
 /** @brief SPI Data Write.
 
@@ -240,9 +259,10 @@ uint16_t spi_xfer(uint32_t spi, uint16_t data)
 	/* Read the data (8 or 16 bits, depending on DFF bit) from DR. */
 	return SPI_DR(spi);
 }
-
+#endif
+#if defined(SPI_CR1_BIDIMODE)
 /*---------------------------------------------------------------------------*/
-/** @brief SPI Set Bidirectional Simplex Mode.
+/** @brief SPI Set Bidirectional Simplex Mode/Half-duplex mode
 
 The SPI peripheral is set for bidirectional transfers in two-wire simplex mode
 (using a clock wire and a bidirectional data wire).
@@ -256,7 +276,7 @@ void spi_set_bidirectional_mode(uint32_t spi)
 }
 
 /*---------------------------------------------------------------------------*/
-/** @brief SPI Set Unidirectional Mode.
+/** @brief SPI Set Unidirectional Mode/Full-duplex mode
 
 The SPI peripheral is set for unidirectional transfers. This is used in full
 duplex mode or when the SPI is placed in two-wire simplex mode that uses a
@@ -301,7 +321,7 @@ void spi_set_bidirectional_transmit_only_mode(uint32_t spi)
 	SPI_CR1(spi) |= SPI_CR1_BIDIMODE;
 	SPI_CR1(spi) |= SPI_CR1_BIDIOE;
 }
-
+#endif
 /*---------------------------------------------------------------------------*/
 /** @brief SPI Enable the CRC.
 
@@ -312,7 +332,13 @@ The SPI peripheral is set to use a CRC field for transmit and receive.
 
 void spi_enable_crc(uint32_t spi)
 {
+#if defined(SPI_CR1_CRCEN)
 	SPI_CR1(spi) |= SPI_CR1_CRCEN;
+#elif defined(SPI_CFG1_CRCEN)
+	SPI_CFG1(spi) |= SPI_CFG1_CRCEN;
+#else
+	#error "SPI register list not found"
+#endif
 }
 
 /*---------------------------------------------------------------------------*/
@@ -323,9 +349,15 @@ void spi_enable_crc(uint32_t spi)
 
 void spi_disable_crc(uint32_t spi)
 {
+#if defined(SPI_CR1_CRCEN)
 	SPI_CR1(spi) &= ~SPI_CR1_CRCEN;
+#elif defined(SPI_CFG1_CRCEN)
+	SPI_CFG1(spi) &= ~SPI_CFG1_CRCEN;
+#else
+	#error "SPI register list not found"
+#endif
 }
-
+#if defined(SPI_CR1_CRCNEXT)
 /*---------------------------------------------------------------------------*/
 /** @brief SPI Next Transmit is a Data Word
 
@@ -355,7 +387,7 @@ void spi_set_next_tx_from_crc(uint32_t spi)
 {
 	SPI_CR1(spi) |= SPI_CR1_CRCNEXT;
 }
-
+#endif
 /*---------------------------------------------------------------------------*/
 /** @brief SPI Set Full Duplex (3-wire) Mode
 
@@ -364,9 +396,16 @@ void spi_set_next_tx_from_crc(uint32_t spi)
 
 void spi_set_full_duplex_mode(uint32_t spi)
 {
+#if defined(SPI_CR1_RXONLY)
 	SPI_CR1(spi) &= ~SPI_CR1_RXONLY;
+#elif defined(SPI_CFG2_COMM_MASK)
+	SPI_CFG2(spi) &= ~(SPI_CFG2_COMM_MASK << SPI_CFG2_COMM_SHIFT);
+#else
+	#error "SPI register list not found"
+#endif
 }
 
+#if defined(SPI_CR1_RXONLY)
 /*---------------------------------------------------------------------------*/
 /** @brief SPI Set Receive Only Mode for Simplex (2-wire) Unidirectional
 Transfers
@@ -378,6 +417,7 @@ void spi_set_receive_only_mode(uint32_t spi)
 {
 	SPI_CR1(spi) |= SPI_CR1_RXONLY;
 }
+#endif
 
 /*---------------------------------------------------------------------------*/
 /** @brief SPI Disable Slave Management by Hardware
@@ -389,7 +429,13 @@ In slave mode the NSS hardware input is used as a select enable for the slave.
 
 void spi_disable_software_slave_management(uint32_t spi)
 {
+#if defined(SPI_CR1_SSM)
 	SPI_CR1(spi) &= ~SPI_CR1_SSM;
+#elif defined(SPI_CFG2_SSM)
+	SPI_CFG2(spi) &= ~SPI_CFG2_SSM;
+#else
+	#error "SPI register list not found"
+#endif
 }
 
 /*---------------------------------------------------------------------------*/
@@ -403,9 +449,18 @@ enable/disable of the slave (@ref spi_set_nss_high).
 
 void spi_enable_software_slave_management(uint32_t spi)
 {
+#if defined(SPI_CR1_SSM)
 	SPI_CR1(spi) |= SPI_CR1_SSM;
 	/* allow slave select to be an input */
 	SPI_CR2(spi) &= ~SPI_CR2_SSOE;
+#elif defined(SPI_CFG2_SSM)
+	uint32_t value = SPI_CFG2(spi);
+	value |= SPI_CFG2_SSM;
+	value &= ~SPI_CFG2_SSOE;
+	SPI_CFG2(spi) = value;
+#else
+	#error "SPI register list not found"
+#endif
 }
 
 /*---------------------------------------------------------------------------*/
@@ -447,7 +502,13 @@ void spi_set_nss_low(uint32_t spi)
 
 void spi_send_lsb_first(uint32_t spi)
 {
+#if defined(SPI_CR1_LSBFIRST)
 	SPI_CR1(spi) |= SPI_CR1_LSBFIRST;
+#elif defined(SPI_CFG2_LSBFRST)
+	SPI_CFG2(spi) |= SPI_CFG2_LSBFRST;
+#else
+	#error "SPI register list not found"
+#endif
 }
 
 /*---------------------------------------------------------------------------*/
@@ -458,7 +519,13 @@ void spi_send_lsb_first(uint32_t spi)
 
 void spi_send_msb_first(uint32_t spi)
 {
+#if defined(SPI_CR1_LSBFIRST)
 	SPI_CR1(spi) &= ~SPI_CR1_LSBFIRST;
+#elif defined(SPI_CFG2_LSBFRST)
+	SPI_CFG2(spi) &= ~SPI_CFG2_LSBFRST;
+#else
+	#error "SPI register list not found"
+#endif
 }
 
 /*---------------------------------------------------------------------------*/
@@ -479,9 +546,35 @@ void spi_set_baudrate_prescaler(uint32_t spi, uint8_t baudrate)
 		return;
 	}
 
+#if defined(SPI_CR1_BR_FPCLK_DIV_2)
 	reg32 = (SPI_CR1(spi) & 0xffc7); /* Clear bits [5:3]. */
 	reg32 |= (baudrate << 3);
 	SPI_CR1(spi) = reg32;
+#elif defined(SPI_CFG1_MBR_DIV2)
+	reg32 = SPI_CFG1(spi) & (~(SPI_CFG1_MBR_MASK << SPI_CFG1_MBR_SHIFT));
+	reg32 |= baudrate << SPI_CFG1_MBR_SHIFT;
+	SPI_CFG1(spi) = reg32;
+#else
+	#error "SPI register list not found"
+#endif
+}
+
+/*---------------------------------------------------------------------------*/
+/** @brief SPI get the Baudrate Prescaler
+
+@param[in] spi Unsigned int32. SPI peripheral identifier @ref spi_reg_base.
+@param[in] baudrate Unsigned int8. Baudrate prescale value @ref spi_br_pre.
+*/
+
+uint8_t spi_get_baudrate_prescaler(uint32_t spi)
+{
+#if defined(SPI_CR1_BR_FPCLK_DIV_2)
+	return (SPI_CR1(spi) >> 3) & 0x7;
+#elif defined(SPI_CFG1_MBR_DIV2)
+	return (SPI_CFG1(spi) >> SPI_CFG1_MBR_SHIFT) & SPI_CFG1_MBR_MASK;
+#else
+	#error "SPI register list not found"
+#endif
 }
 
 /*---------------------------------------------------------------------------*/
@@ -492,7 +585,13 @@ void spi_set_baudrate_prescaler(uint32_t spi, uint8_t baudrate)
 
 void spi_set_master_mode(uint32_t spi)
 {
+#if defined(SPI_CR1_MSTR)
 	SPI_CR1(spi) |= SPI_CR1_MSTR;
+#elif defined(SPI_CFG2_MASTER)
+	SPI_CFG2(spi) |= SPI_CFG2_MASTER;
+#else
+	#error "SPI register list not found"
+#endif
 }
 
 /*---------------------------------------------------------------------------*/
@@ -503,7 +602,13 @@ void spi_set_master_mode(uint32_t spi)
 
 void spi_set_slave_mode(uint32_t spi)
 {
+#if defined(SPI_CR1_MSTR)
 	SPI_CR1(spi) &= ~SPI_CR1_MSTR;
+#elif defined(SPI_CFG2_MASTER)
+	SPI_CFG2(spi) &= ~SPI_CFG2_MASTER;
+#else
+	#error "SPI register list not found"
+#endif
 }
 
 /*---------------------------------------------------------------------------*/
@@ -515,7 +620,13 @@ void spi_set_slave_mode(uint32_t spi)
 
 void spi_set_clock_polarity_1(uint32_t spi)
 {
+#if defined(SPI_CR1_CPOL)
 	SPI_CR1(spi) |= SPI_CR1_CPOL;
+#elif defined(SPI_CFG2_CPOL)
+	SPI_CFG2(spi) |= SPI_CFG2_CPOL;
+#else
+	#error "SPI register list not found"
+#endif
 }
 
 /*---------------------------------------------------------------------------*/
@@ -527,7 +638,13 @@ void spi_set_clock_polarity_1(uint32_t spi)
 
 void spi_set_clock_polarity_0(uint32_t spi)
 {
+#if defined(SPI_CR1_CPOL)
 	SPI_CR1(spi) &= ~SPI_CR1_CPOL;
+#elif defined(SPI_CFG2_CPOL)
+	SPI_CFG2(spi) &= ~SPI_CFG2_CPOL;
+#else
+	#error "SPI register list not found"
+#endif
 }
 
 /*---------------------------------------------------------------------------*/
@@ -539,7 +656,13 @@ void spi_set_clock_polarity_0(uint32_t spi)
 
 void spi_set_clock_phase_1(uint32_t spi)
 {
+#if defined(SPI_CR1_CPHA)
 	SPI_CR1(spi) |= SPI_CR1_CPHA;
+#elif defined(SPI_CFG2_CPHA)
+	SPI_CFG2(spi) |= SPI_CFG2_CPHA;
+#else
+	#error "SPI register list not found"
+#endif
 }
 
 /*---------------------------------------------------------------------------*/
@@ -551,7 +674,13 @@ void spi_set_clock_phase_1(uint32_t spi)
 
 void spi_set_clock_phase_0(uint32_t spi)
 {
+#if defined(SPI_CR1_CPHA)
 	SPI_CR1(spi) &= ~SPI_CR1_CPHA;
+#elif defined(SPI_CFG2_CPHA)
+	SPI_CFG2(spi) &= ~SPI_CFG2_CPHA;
+#else
+	#error "SPI register list not found"
+#endif
 }
 
 /*---------------------------------------------------------------------------*/
@@ -562,7 +691,13 @@ void spi_set_clock_phase_0(uint32_t spi)
 
 void spi_enable_tx_buffer_empty_interrupt(uint32_t spi)
 {
+#if defined(SPI_CR2_TXEIE)
 	SPI_CR2(spi) |= SPI_CR2_TXEIE;
+#elif defined(SPI_IER_TXPIE)
+	SPI_IER(spi) |= SPI_IER_TXPIE;
+#else
+	#error "SPI register list not found"
+#endif
 }
 
 /*---------------------------------------------------------------------------*/
@@ -573,7 +708,13 @@ void spi_enable_tx_buffer_empty_interrupt(uint32_t spi)
 
 void spi_disable_tx_buffer_empty_interrupt(uint32_t spi)
 {
+#if defined(SPI_CR2_TXEIE)
 	SPI_CR2(spi) &= ~SPI_CR2_TXEIE;
+#elif defined(SPI_IER_TXPIE)
+	SPI_IER(spi) &= ~SPI_IER_TXPIE;
+#else
+	#error "SPI register list not found"
+#endif
 }
 
 /*---------------------------------------------------------------------------*/
@@ -584,7 +725,13 @@ void spi_disable_tx_buffer_empty_interrupt(uint32_t spi)
 
 void spi_enable_rx_buffer_not_empty_interrupt(uint32_t spi)
 {
+#if defined(SPI_CR2_RXNEIE)
 	SPI_CR2(spi) |= SPI_CR2_RXNEIE;
+#elif defined(SPI_IER_RXPIE)
+	SPI_IER(spi) |= SPI_IER_RXPIE;
+#else
+	#error "SPI register list not found"
+#endif
 }
 
 /*---------------------------------------------------------------------------*/
@@ -595,9 +742,16 @@ void spi_enable_rx_buffer_not_empty_interrupt(uint32_t spi)
 
 void spi_disable_rx_buffer_not_empty_interrupt(uint32_t spi)
 {
+#if defined(SPI_CR2_RXNEIE)
 	SPI_CR2(spi) &= ~SPI_CR2_RXNEIE;
+#elif defined(SPI_IER_RXPIE)
+	SPI_IER(spi) &= ~SPI_IER_RXPIE;
+#else
+	#error "SPI register list not found"
+#endif
 }
 
+#if defined(SPI_CR2_ERRIE)
 /*---------------------------------------------------------------------------*/
 /** @brief SPI Enable the Error Interrupt
 
@@ -619,6 +773,7 @@ void spi_disable_error_interrupt(uint32_t spi)
 {
 	SPI_CR2(spi) &= ~SPI_CR2_ERRIE;
 }
+#endif
 
 /*---------------------------------------------------------------------------*/
 /** @brief SPI Set the NSS Pin as an Output
@@ -631,7 +786,13 @@ SPI bus into slave mode. Multimaster mode is not possible.
 
 void spi_enable_ss_output(uint32_t spi)
 {
+#if defined(SPI_CR2_SSOE)
 	SPI_CR2(spi) |= SPI_CR2_SSOE;
+#elif defined(SPI_CFG2_SSOE)
+	SPI_CFG2(spi) |= SPI_CFG2_SSOE;
+#else
+	#error "SPI register list not found"
+#endif
 }
 
 /*---------------------------------------------------------------------------*/
@@ -646,7 +807,13 @@ becomes a slave enable.
 
 void spi_disable_ss_output(uint32_t spi)
 {
+#if defined(SPI_CR2_SSOE)
 	SPI_CR2(spi) &= ~SPI_CR2_SSOE;
+#elif defined(SPI_CFG2_SSOE)
+	SPI_CFG2(spi) &= ~SPI_CFG2_SSOE;
+#else
+	#error "SPI register list not found"
+#endif
 }
 
 /*---------------------------------------------------------------------------*/
@@ -661,7 +828,13 @@ SPI peripheral are given in the Technical Manual DMA section.
 
 void spi_enable_tx_dma(uint32_t spi)
 {
+#if defined(SPI_CR2_TXDMAEN)
 	SPI_CR2(spi) |= SPI_CR2_TXDMAEN;
+#elif defined(SPI_CFG1_TXDMAEN)
+	SPI_CFG1(spi) |= SPI_CFG1_TXDMAEN;
+#else
+	#error "SPI register list not found"
+#endif
 }
 
 /*---------------------------------------------------------------------------*/
@@ -672,7 +845,13 @@ void spi_enable_tx_dma(uint32_t spi)
 
 void spi_disable_tx_dma(uint32_t spi)
 {
+#if defined(SPI_CR2_TXDMAEN)
 	SPI_CR2(spi) &= ~SPI_CR2_TXDMAEN;
+#elif defined(SPI_CFG1_TXDMAEN)
+	SPI_CFG1(spi) &= ~SPI_CFG1_TXDMAEN;
+#else
+	#error "SPI register list not found"
+#endif
 }
 
 /**
@@ -682,7 +861,13 @@ void spi_disable_tx_dma(uint32_t spi)
  * @return true TX DMA enabled
  */
 bool spi_is_tx_dma_enabled(uint32_t spi) {
+#if defined(SPI_CR2_TXDMAEN)
     return (SPI_CR2(spi) & SPI_CR2_TXDMAEN) == SPI_CR2_TXDMAEN;
+#elif defined(SPI_CFG1_TXDMAEN)
+	return (SPI_CFG1(spi) & SPI_CFG1_TXDMAEN) == SPI_CFG1_TXDMAEN;
+#else
+	#error "SPI register list not found"
+#endif
 }
 
 /*---------------------------------------------------------------------------*/
@@ -697,7 +882,13 @@ for each SPI peripheral are given in the Technical Manual DMA section.
 
 void spi_enable_rx_dma(uint32_t spi)
 {
+#if defined(SPI_CR2_RXDMAEN)
 	SPI_CR2(spi) |= SPI_CR2_RXDMAEN;
+#elif defined(SPI_CFG1_RXDMAEN)
+	SPI_CFG1(spi) |= SPI_CFG1_RXDMAEN;
+#else
+	#error "SPI register list not found"
+#endif
 }
 
 /*---------------------------------------------------------------------------*/
@@ -708,7 +899,13 @@ void spi_enable_rx_dma(uint32_t spi)
 
 void spi_disable_rx_dma(uint32_t spi)
 {
+#if defined(SPI_CR2_RXDMAEN)
 	SPI_CR2(spi) &= ~SPI_CR2_RXDMAEN;
+#elif defined(SPI_CFG1_RXDMAEN)
+	SPI_CFG1(spi) &= ~SPI_CFG1_RXDMAEN;
+#else
+	#error "SPI register list not found"
+#endif
 }
 
 /**
@@ -718,7 +915,13 @@ void spi_disable_rx_dma(uint32_t spi)
  * @return true - SPI RX DMA enabled
  */
 bool spi_is_rx_dma_enabled(uint32_t spi) {
+#if defined(SPI_CR2_RXDMAEN)
     return (SPI_CR2(spi) & SPI_CR2_RXDMAEN) == SPI_CR2_RXDMAEN;
+#elif defined(SPI_CFG1_RXDMAEN)
+	return (SPI_CFG1(spi) & SPI_CFG1_RXDMAEN) == SPI_CFG1_RXDMAEN;
+#else
+	#error "SPI register list not found"
+#endif
 }
 
 /*---------------------------------------------------------------------------*/
@@ -741,9 +944,15 @@ void spi_set_standard_mode(uint32_t spi, uint8_t mode)
 	if (mode > 3) {
 		return;
 	}
-
-	uint32_t reg32 = SPI_CR1(spi) & ~(SPI_CR1_CPOL | SPI_CR1_CPHA);
+	uint32_t reg32;
+#if defined(SPI_CR1_CPOL)
+	reg32 = SPI_CR1(spi) & ~(SPI_CR1_CPOL | SPI_CR1_CPHA);
 	SPI_CR1(spi) = reg32 | mode;
+#elif defined(SPI_CFG2_CPOL)
+	reg32 = SPI_CFG2(spi) & ~(SPI_CFG2_CPOL | SPI_CFG2_CPHA);
+	SPI_CFG2(spi) = reg32 | (mode << 24);
+#else
+	#error "SPI register list not found"
+#endif
 }
-
 /**@}*/

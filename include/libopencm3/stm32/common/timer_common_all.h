@@ -80,6 +80,12 @@ specific memorymap.h header before including this header file.*/
 #if defined(TIM22_BASE)
 # define TIM22				TIM22_BASE
 #endif
+#if defined(TIM23_BASE)
+# define TIM23				TIM23_BASE
+#endif
+#if defined(TIM24_BASE)
+# define TIM24				TIM24_BASE
+#endif
 /**@}*/
 
 /* --- Timer registers ----------------------------------------------------- */
