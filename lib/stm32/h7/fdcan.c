@@ -183,14 +183,9 @@ void fdcan_init_tx_event_ram(uint32_t canport, uint32_t tesa, uint8_t tes)
  */
 void fdcan_init_tx_buffer_ram(uint32_t canport, uint16_t tbsa, uint8_t ndtb, uint8_t tfqs)
 {
-	FDCAN_TXBC(canport) = (FDCAN_TXBC(canport)
-		& ~(
-			(FDCAN_TXBC_TFQS_MASK << FDCAN_TXBC_TFQS_SHIFT)
-			| (FDCAN_TXBC_NDTB_MASK << FDCAN_TXBC_NDTB_SHIFT)
-			| (FDCAN_TXBC_TBSA_MASK << FDCAN_TXBC_TBSA_SHIFT)
-			))
-		| (tfqs << FDCAN_TXBC_TFQS_SHIFT)
-		| (ndtb << FDCAN_TXBC_NDTB_SHIFT)
+	FDCAN_TXBC(canport) = (FDCAN_TXBC(canport) & FDCAN_TXBC_TFQM)
+		| ((tfqs & FDCAN_TXBC_TFQS_MASK) << FDCAN_TXBC_TFQS_SHIFT)
+		| ((ndtb & FDCAN_TXBC_NDTB_MASK) << FDCAN_TXBC_NDTB_SHIFT)
 		| ((tbsa & FDCAN_TXBC_TBSA_MASK) << FDCAN_TXBC_TBSA_SHIFT);
 }
 
@@ -485,7 +480,7 @@ void fdcan_set_fifo_locked_mode(uint32_t canport, bool locked)
  */
 int fdcan_get_free_txbuf(uint32_t canport)
 {
-	uint8_t size = (FDCAN_TXBC(canport) >> FDCAN_TXBC_TFQS_SHIFT) & FDCAN_TXBC_TFQS_MASK;
+	uint8_t size = (FDCAN_TXBC(canport) >> FDCAN_TXBC_NDTB_SHIFT) & FDCAN_TXBC_NDTB_MASK;
 
 	for (uint8_t i = 0; i < size; i++) {
 		if ((FDCAN_TXBRP(canport) & 1 << i) == 0) {
