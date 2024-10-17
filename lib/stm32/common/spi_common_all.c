@@ -870,16 +870,6 @@ bool spi_is_tx_dma_enabled(uint32_t spi) {
 #endif
 }
 
-/**
- * @brief Check if SPI tx DMA enabled
- * @param spi spi_reg_base
- *
- * @return true TX DMA enabled
- */
-bool spi_is_tx_dma_enabled(uint32_t spi) {
-    return (SPI_CR2(spi) & SPI_CR2_TXDMAEN) == SPI_CR2_TXDMAEN;
-}
-
 /*---------------------------------------------------------------------------*/
 /** @brief SPI Enable Receive Transfers via DMA
 
@@ -932,16 +922,6 @@ bool spi_is_rx_dma_enabled(uint32_t spi) {
 #else
 	#error "SPI register list not found"
 #endif
-}
-
-/**
- * @brief Check if SPI RX DMA enabled
- *
- * @param spi spi_reg_base
- * @return true - SPI RX DMA enabled
- */
-bool spi_is_rx_dma_enabled(uint32_t spi) {
-    return (SPI_CR2(spi) & SPI_CR2_RXDMAEN) == SPI_CR2_RXDMAEN;
 }
 
 /*---------------------------------------------------------------------------*/
