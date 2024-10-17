@@ -105,6 +105,7 @@
 #define DMA1_BASE           0x40020000U
 
 /* APB2 Peripherals */
+#define DFSDM1_BASE         0x40017800U
 #define HRTIM_BASE          0x40017400U
 #define SAI3_BASE           0x40016000U
 #define SAI2_BASE           0x40015C00U
@@ -123,6 +124,9 @@
 #define TIM1_BASE           0x40010000U
 
 /* APB1 Peripherals */
+#define TIM24_BASE          0x4000E400U
+#define TIM23_BASE          0x4000E000U
+#define FDCAN3_BASE         0x4000D400U
 #define CAN_MSG_BASE        0x4000AC00U
 #define CAN_CCU_BASE        0x4000A800U
 #define FDCAN2_BASE         0x4000A400U
@@ -135,6 +139,7 @@
 #define UART7_BASE          0x40007800U
 #define DAC_BASE            0x40007400U
 #define HDMI_CEC_BASE       0x40006C00U
+#define I2C5_BASE           0x40006400U
 #define I2C3_BASE           0x40005C00U
 #define I2C2_BASE           0x40005800U
 #define I2C1_BASE           0x40005400U
