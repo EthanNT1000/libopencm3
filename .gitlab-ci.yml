@@ -1,0 +1,102 @@
+# This file is a template, and might need editing before it works on your project.
+# This is a sample GitLab CI/CD configuration file that should run without any modifications.
+# It demonstrates a basic 3 stage CI/CD pipeline. Instead of real tests or scripts,
+# it uses echo commands to simulate the pipeline execution.
+#
+# A pipeline is composed of independent jobs that run scripts, grouped into stages.
+# Stages run in sequential order, but jobs within stages run in parallel.
+#
+# For more information, see: https://docs.gitlab.com/ee/ci/yaml/index.html#stages
+#
+# You can copy and paste this template into a new `.gitlab-ci.yml` file.
+# You should not add this template to an existing `.gitlab-ci.yml` file by using the `include:` keyword.
+#
+# To contribute improvements to CI/CD templates, please follow the Development guide at:
+# https://docs.gitlab.com/ee/development/cicd/templates.html
+# This specific template is located at:
+# https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Getting-Started.gitlab-ci.yml
+
+image:
+  # gcc:11.5 base on Debian 11 (bullseye)
+  name: gcc:11.5
+  pull_policy: [if-not-present]
+
+variables:
+  # CI_DEBUG_TRACE: "true"
+  GIT_SUBMODULE_STRATEGY: recursive
+  GIT_DEPTH: "1"
+
+workflow:   # Control what types of (entire) pipeline run.
+  rules:
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+    - if: $CI_COMMIT_TAG
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_REF_PROTECTED == "true"
+
+stages:
+  - build
+  - static-analysis
+
+SA:
+  stage: static-analysis
+  dependencies: []
+  # allow_failure:
+  #   exit_codes:
+  #     - 1
+  before_script:
+    - apt update
+    - apt install -y cppcheck cmake libgtest-dev
+    - cd /usr/src/gtest
+    - cmake CMakeLists.txt
+    - make -j
+    - mkdir -p /usr/local/lib/gtest
+    - ln -s /usr/src/gtest/lib/libgtest.a /usr/local/lib/gtest/libgtest.a
+    - ln -s /usr/src/gtest/lib/libgtest_main.a /usr/local/lib/gtest/libgtest_main.a
+  script:
+    - cppcheck --version
+    - cd ${CI_PROJECT_DIR}
+    - CPPCHECK_FILE_LIST="cppcheck-files.lst"
+    - CPPCHECK_FILES="./include/libopencm3/stm32 ./lib/stm32"
+    - if [ -f "$CPPCHECK_FILE_LIST" ]; then rm -f $CPPCHECK_FILE_LIST; fi
+    - find $CPPCHECK_FILES \( -name \*.h -o -name \*.hh -o -name \*.c -o -name \*.cpp -o -name \*.cc -o -name \*.cxx \) -print > $CPPCHECK_FILE_LIST
+    - sed -i '/crypto_common_f24.h/{//d}' ./$CPPCHECK_FILE_LIST
+    - PARAM_CPPCHECK=""
+    - |
+      VER_CPPCHECK=$(cppcheck --version | awk '{print $2}') || true
+      FILE_OUT="report-cppcheck-$CI_PROJECT_NAME-$CI_COMMIT_REF_NAME-$CI_COMMIT_SHORT_SHA.xml"
+      if [ "1" == $(echo $VER_CPPCHECK 2.3 | awk '{if ($1 >= $2) print 0; else print 1}') ]; then
+        PARAM_CPPCHECK="-j 8 --enable=all --xml --output-file=$FILE_OUT --force --library=googletest --file-list=$CPPCHECK_FILE_LIST --language=c++"
+      else
+        PARAM_CPPCHECK="-j 8 --enable=all --xml --output-file=$FILE_OUT --force --library=googletest --file-list=$CPPCHECK_FILE_LIST --language=c++ --addon=misra"
+      fi
+    - cppcheck $PARAM_CPPCHECK
+    - retcode=0; output=$(grep 'severity=\"error\"' $FILE_OUT) || retcode=$?
+    - if [ $retcode -eq 0 ]; then exit 1; else exit 0; fi
+  artifacts:
+    name: "$CI_PROJECT_NAME-$CI_JOB_NAME-$CI_COMMIT_REF_NAME-$CI_COMMIT_SHORT_SHA"
+    expire_in: 2 mos
+    when: on_failure
+    paths:
+      - report-cppcheck-$CI_PROJECT_NAME-$CI_COMMIT_REF_NAME-$CI_COMMIT_SHORT_SHA.xml
+
+build-pipeline:
+  stage: build
+  dependencies: []
+  # when: on_success
+  # allow_failure: false
+  before_script:
+    - apt update
+    - apt install -y python3 python3-pip
+    - git config --global http.sslVerify false
+    - cd ../
+    - if [ -d "gcc-arm-none-eabi" ]; then rm -rf gcc-arm-none-eabi; fi
+    - git clone --depth=1 https://gitlab-ci-token:${CI_JOB_TOKEN}@192.168.66.212:8443/gitlab/toolchain/gcc-arm-none-eabi.git
+  script:
+    - cd ${CI_PROJECT_DIR}
+    - make clean -j TOOLCHAIN=../gcc-arm-none-eabi/x86_64-linux/bin/arm-none-eabi- 
+    - make -j TOOLCHAIN=../gcc-arm-none-eabi/x86_64-linux/bin/arm-none-eabi- || exit $?
+  # artifacts:
+  #   name: "$CI_PROJECT_NAME-$CI_JOB_NAME-$CI_COMMIT_REF_NAME-$CI_COMMIT_SHORT_SHA"
+  #   expire_in: 2 mos
+  #   paths:
+  #     - build/out/
