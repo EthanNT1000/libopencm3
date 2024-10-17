@@ -59,7 +59,7 @@
         "dma2_channel1", 
         "dma2_channel2", 
         "dma2_channel3", 
-        "dma2_channel4_5", 
+        "dma2_channel4", 
         "dma2_channel5", 
         "eth", 
         "eth_wkup", 

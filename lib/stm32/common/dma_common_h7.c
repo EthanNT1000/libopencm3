@@ -135,6 +135,26 @@ bool dma_get_interrupt_flag(uint32_t dma, uint8_t stream, uint32_t interrupt)
 }
 
 /*---------------------------------------------------------------------------*/
+/** @brief DMA Stream Read Interrupt Flags
+
+The interrupt flag for the stream is returned.
+
+@param[in] dma unsigned int32. DMA controller base address: DMA1 or DMA2
+@param[in] stream unsigned int8. Stream number: @ref dma_st_number
+@returns uint32_t interrupt flags
+*/
+
+uint32_t dma_get_interrupt_flags(uint32_t dma, uint8_t stream)
+{
+	/* First four streams are in low register */
+	if (stream < 4) {
+		return (DMA_LISR(dma) >> DMA_ISR_OFFSET(stream)) & DMA_ISR_FLAGS;
+	} else {
+		return (DMA_HISR(dma) >> DMA_ISR_OFFSET(stream)) & DMA_ISR_FLAGS;
+	}
+}
+
+/*---------------------------------------------------------------------------*/
 /** @brief DMA Stream Enable Transfer Direction
 
 Set peripheral to memory, memory to peripheral or memory to memory. If memory

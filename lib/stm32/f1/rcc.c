@@ -1329,5 +1329,16 @@ uint32_t rcc_get_i2c_clk_freq(uint32_t i2c __attribute__((unused)))
 {
 	return rcc_apb1_frequency;
 }
+
+/*---------------------------------------------------------------------------*/
+/** @brief Get the peripheral clock speed for the SPI device at base specified.
+ * @param i2c  Base address of SPI to get clock frequency for.
+ */
+uint32_t rcc_get_spi_clk_freq(uint32_t spi) {
+	if (spi == SPI1_BASE)
+		return rcc_apb2_frequency;
+	else
+		return rcc_apb1_frequency;
+}
 /**@}*/
 
