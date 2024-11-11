@@ -278,7 +278,7 @@ void fdcan_set_can(uint32_t canport, bool auto_retry_disable, bool rx_fifo_locke
 	FDCAN_NBTP(canport) = (n_sjw << FDCAN_NBTP_NSJW_SHIFT)
 		| (n_ts1 << FDCAN_NBTP_NTSEG1_SHIFT)
 		| (n_ts2 << FDCAN_NBTP_NTSEG2_SHIFT)
-		| (n_br_presc - 1u << FDCAN_NBTP_NBRP_SHIFT);
+		| (n_br_presc << FDCAN_NBTP_NBRP_SHIFT);
 
 	if (tx_queue_mode) {
 		FDCAN_TXBC(canport) |= FDCAN_TXBC_TFQM;
@@ -324,7 +324,7 @@ void fdcan_set_fdcan(uint32_t canport, bool brs_enable, bool fd_op_enable,
 	FDCAN_DBTP(canport) = (f_sjw << FDCAN_DBTP_DSJW_SHIFT)
 		| (f_ts1 << FDCAN_DBTP_DTSEG1_SHIFT)
 		| (f_ts2 << FDCAN_DBTP_DTSEG2_SHIFT)
-		| (f_br_presc - 1u << FDCAN_DBTP_DBRP_SHIFT);
+		| (f_br_presc << FDCAN_DBTP_DBRP_SHIFT);
 
 	if (fd_op_enable) {
 		FDCAN_CCCR(canport) |= FDCAN_CCCR_FDOE;
