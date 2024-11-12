@@ -142,7 +142,7 @@
 #define FDCAN_RWD_WDC_MASK				0xFF
 
 /** WDV[7:0]: RAM watchdog actual value */
-#define FDCAN_RWD_WDV_SHIFT				7
+#define FDCAN_RWD_WDV_SHIFT				8
 #define FDCAN_RWD_WDV_MASK				0xFF
 
 /** @defgroup fdcan_cccr FDCAN CC control register bits
@@ -265,76 +265,6 @@
 #define FDCAN_TDCR_TDCO_SHIFT			8
 #define FDCAN_TDCR_TDCO_MASK			0x7F
 
-/** @defgroup fdcan_ir FDCAN interrupt register flags
- * @{
- */
-#define FDCAN_IR_RF0N					(1 << 0)
-#define FDCAN_IR_RF0F					(1 << 1)
-#define FDCAN_IR_RF0L					(1 << 2)
-#define FDCAN_IR_RF1N					(1 << 3)
-#define FDCAN_IR_RF1F					(1 << 4)
-#define FDCAN_IR_RF1L					(1 << 5)
-#define FDCAN_IR_HPM					(1 << 6)
-#define FDCAN_IR_TC						(1 << 7)
-#define FDCAN_IR_TCF					(1 << 8)
-#define FDCAN_IR_TFE					(1 << 9)
-#define FDCAN_IR_TEFN					(1 << 10)
-#define FDCAN_IR_TEFF					(1 << 11)
-#define FDCAN_IR_TEFL					(1 << 12)
-#define FDCAN_IR_TSW					(1 << 13)
-#define FDCAN_IR_MRAF					(1 << 14)
-#define FDCAN_IR_TOO					(1 << 15)
-#define FDCAN_IR_ELO					(1 << 16)
-#define FDCAN_IR_EP						(1 << 17)
-#define FDCAN_IR_EW						(1 << 18)
-#define FDCAN_IR_BO						(1 << 19)
-#define FDCAN_IR_WDI					(1 << 20)
-#define FDCAN_IR_PEA					(1 << 21)
-#define FDCAN_IR_PED					(1 << 22)
-#define FDCAN_IR_ARA					(1 << 23)
-/**@}*/
-
-/** @defgroup fdcan_ie FDCAN interrupt enable flags
- * @{
- */
-#define FDCAN_IE_RF0NE					(1 << 0)
-#define FDCAN_IE_RF0FE					(1 << 1)
-#define FDCAN_IE_RF0LE					(1 << 2)
-#define FDCAN_IE_RF1NE					(1 << 3)
-#define FDCAN_IE_RF1FE					(1 << 4)
-#define FDCAN_IE_RF1LE					(1 << 5)
-#define FDCAN_IE_HPME					(1 << 6)
-#define FDCAN_IE_TCE					(1 << 7)
-#define FDCAN_IE_TCFE					(1 << 8)
-#define FDCAN_IE_TFEE					(1 << 9)
-#define FDCAN_IE_TEFNE					(1 << 10)
-#define FDCAN_IE_TEFFE					(1 << 11)
-#define FDCAN_IE_TEFLE					(1 << 12)
-#define FDCAN_IE_TSWE					(1 << 13)
-#define FDCAN_IE_MRAFE					(1 << 14)
-#define FDCAN_IE_TOOE					(1 << 15)
-#define FDCAN_IE_ELOE					(1 << 16)
-#define FDCAN_IE_EPE					(1 << 17)
-#define FDCAN_IE_EWE					(1 << 18)
-#define FDCAN_IE_BOE					(1 << 19)
-#define FDCAN_IE_WDIE					(1 << 20)
-#define FDCAN_IE_PEAE					(1 << 21)
-#define FDCAN_IE_PEDE					(1 << 22)
-#define FDCAN_IE_ARAE					(1 << 23)
-/**@}*/
-
-/** @defgroup fdcan_ils FDCAN_ILS interrupt line select flags
- * @{
- */
-#define FDCAN_ILS_RxFIFO0				(1 << 0)
-#define FDCAN_ILS_RxFIFO1				(1 << 1)
-#define FDCAN_ILS_SMSG					(1 << 2)
-#define FDCAN_ILS_TFERR					(1 << 3)
-#define FDCAN_ILS_MISC					(1 << 4)
-#define FDCAN_ILS_BERR					(1 << 5)
-#define FDCAN_ILS_PERR					(1 << 6)
-/**@}*/
-
 #define FDCAN_ILE_INT0					(1 << 0)
 #define FDCAN_ILE_INT1					(1 << 1)
 
@@ -343,20 +273,6 @@
 #define FDCAN_XIDAM_EIDM_SHIFT			0
 #define FDCAN_XIDAM_EIDM_MASK			0x1FFFFFFF
 
-
-/** BIDX[2:0]: Buffer index */
-#define FDCAN_HPMS_BIDX_SHIFT			0
-#define FDCAN_HPMS_BIDX_MASK			0x7
-
-/** MSI[1:0]: Message storage indicator */
-#define FDCAN_HPMS_MSI_SHIFT			6
-#define FDCAN_HPMS_MSI_MASK				0x3
-
-/** FIDX[4:0]: Filter index */
-#define FDCAN_HPMS_FIDX_SHIFT			8
-#define FDCAN_HPMS_FIDX_MASK			0x1F
-
-#define FDCAN_HPMS_FLS					(1 << 15)
 
 /** Fill level of Rx FIFOs */
 #define FDCAN_RXFIFO_FL_SHIFT			0
@@ -410,8 +326,6 @@
 /** R1AI[2:0]: Rx FIFO 1 acknowledge index */
 #define FDCAN_RXF1A_R1AI_SHIFT			FDCAN_RXFIFO_AI_SHIFT
 #define FDCAN_RXF1A_R1AI_MASK			FDCAN_RXFIFO_AI_MASK
-
-#define FDCAN_TXBC_TFQM					(1 << 24)
 
 /** TFFL[2:0]: Tx FIFO free level */
 #define FDCAN_TXFQS_TFFL_SHIFT			0
@@ -498,10 +412,6 @@
 #define FDCAN_TXEFS_EFF					(1 << 24)
 #define FDCAN_TXEFS_TEF					(1 << 25)
 
-/** EFAI[1:0]: Event FIFO acknowledge index */
-#define FDCAN_TXEFA_EFAI_SHIFT			0
-#define FDCAN_TXEFA_EFAI_MASK			0x3
-
 
 /* --- FD-CAN memory block defines------------------------------------------ */
 
@@ -574,9 +484,6 @@ struct fdcan_standard_filter {
 
 #define FDCAN_SFID1_SHIFT				16
 #define FDCAN_SFID1_MASK				0x7FF
-
-#define FDCAN_SFID2_SHIFT				0
-#define FDCAN_SFID2_MASK				0x7FF
 
 /** Structure describing extended ID filters.
  * Extended ID filter is composed of two 32bit values.
@@ -809,6 +716,7 @@ unsigned fdcan_get_txbuf_element_size(uint32_t canport);
 void fdcan_set_fifo_locked_mode(uint32_t canport, bool locked);
 uint32_t fdcan_length_to_dlc(uint8_t length);
 uint8_t fdcan_dlc_to_length(uint32_t dlc);
+int fdcan_get_free_txbuf(uint32_t canport);
 
 END_DECLS
 

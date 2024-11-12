@@ -73,28 +73,6 @@ int fdcan_cccr_init_cfg(uint32_t canport, bool set, uint32_t timeout)
 	}
 }
 
-/** Return ID of next free Tx buffer.
- *
- * Examines transmit buffer allocation in message RAM
- * and returns ID of buffer, which is free.
- *
- * @param [in] canport FDCAN block base address. See @ref fdcan_block.
- * @returns Non-negative number ID of Tx buffer which is free,
- * or FDCAN_E_BUSY if no Tx buffer is available
- */
-static int fdcan_get_free_txbuf(uint32_t canport)
-{
-	if ((FDCAN_TXBRP(canport) & FDCAN_TXBRP_TRP0) == 0) {
-		return 0;
-	} else if ((FDCAN_TXBRP(canport) & FDCAN_TXBRP_TRP1) == 0) {
-		return 1;
-	} else if ((FDCAN_TXBRP(canport) & FDCAN_TXBRP_TRP2) == 0) {
-		return 2;
-	}
-
-	return FDCAN_E_BUSY;
-}
-
 /** Returns fill state and next available get index from receive FIFO.
  *
  * Examines FDCAN receive FIFO and returns fill status of FIFO and ID of

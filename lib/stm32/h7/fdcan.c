@@ -11,8 +11,8 @@
  * Device is equipped with two FDCAN peripherals residing in one FDCAN block. The peripherals
  * support both CAN 2.0 A and B standard and Bosch FDCAN standard. FDCAN frame format and
  * bitrate switching is supported. The peripheral has several filters for incoming messages that
- * can be distributed between two FIFOs and transmit buffer all of configurable amount of 
- * entries. For transmitted messages it is possible to opt for event notification once message 
+ * can be distributed between two FIFOs and transmit buffer all of configurable amount of
+ * entries. For transmitted messages it is possible to opt for event notification once message
  * is transmitted.
  *
  * The FDCAN peripheral present in STM32 H7 is a superset of FDCAN peripheral found in other MCUs
@@ -148,7 +148,7 @@ void fdcan_init_fifo_ram(uint32_t canport, unsigned fifo_id, uint32_t fxsa, uint
 			| (FDCAN_RXFIC_FISA_MASK << FDCAN_RXFIC_FISA_SHIFT)
 			))
 		| (fxs << FDCAN_RXFIC_FIS_SHIFT)
-		| (fxsa & (FDCAN_RXFIC_FISA_MASK << FDCAN_RXFIC_FISA_SHIFT));
+		| ((fxsa & FDCAN_RXFIC_FISA_MASK) << FDCAN_RXFIC_FISA_SHIFT);
 }
 
 /** Initialize allocation of transmit event block in CAN message RAM.
@@ -168,7 +168,7 @@ void fdcan_init_tx_event_ram(uint32_t canport, uint32_t tesa, uint8_t tes)
 			| (FDCAN_TXEFC_EFSA_MASK << FDCAN_TXEFC_EFSA_SHIFT)
 			))
 		| (tes << FDCAN_TXEFC_EFS_SHIFT)
-		| (tesa & (FDCAN_TXEFC_EFSA_MASK << FDCAN_TXEFC_EFSA_SHIFT));
+		| ((tesa & FDCAN_TXEFC_EFSA_MASK) << FDCAN_TXEFC_EFSA_SHIFT);
 }
 
 /** Initialize allocation of transmit queue block in CAN message RAM.
@@ -178,17 +178,15 @@ void fdcan_init_tx_event_ram(uint32_t canport, uint32_t tesa, uint8_t tes)
  * nor checking on address provided.
  * @param [in] canport FDCAN block base address. See @ref fdcan_block.
  * @param [in] tbsa block start address offset in message RAM
- * @param [in] tbs number of elements to assign
+ * @param [in] ndtb Number of dedicated transmit buffers
+ * @param [in] tfqs Transmit FIFO/queue size.
  */
-void fdcan_init_tx_buffer_ram(uint32_t canport, uint32_t tbsa, uint8_t tbs)
+void fdcan_init_tx_buffer_ram(uint32_t canport, uint16_t tbsa, uint8_t ndtb, uint8_t tfqs)
 {
-	FDCAN_TXBC(canport) = (FDCAN_TXBC(canport)
-		& ~(
-			(FDCAN_TXBC_TFQS_MASK << FDCAN_TXBC_TFQS_SHIFT)
-			| (FDCAN_TXBC_TBSA_MASK << FDCAN_TXBC_TBSA_SHIFT)
-			))
-		| (tbs << FDCAN_TXBC_TFQS_SHIFT)
-		| (tbsa & (FDCAN_TXBC_TBSA_MASK << FDCAN_TXBC_TBSA_SHIFT));
+	FDCAN_TXBC(canport) = (FDCAN_TXBC(canport) & FDCAN_TXBC_TFQM)
+		| ((tfqs & FDCAN_TXBC_TFQS_MASK) << FDCAN_TXBC_TFQS_SHIFT)
+		| ((ndtb & FDCAN_TXBC_NDTB_MASK) << FDCAN_TXBC_NDTB_SHIFT)
+		| ((tbsa & FDCAN_TXBC_TBSA_MASK) << FDCAN_TXBC_TBSA_SHIFT);
 }
 
 /** Initialize size of data fields in reception buffers.
@@ -294,8 +292,8 @@ int fdcan_set_tx_element_size(uint32_t canport, uint8_t txbuf)
  * Note that if you do so, your code won't be compatible with STM32G4 controllers.
  *
  * @param [in] canport FDCAN block base address. See @ref fdcan_block.
- * @param [in] std_filt requested amount of standard ID filter rules (0-28)
- * @param [in] ext_filt requested amount of extended ID filter rules (0-8)
+ * @param [in] std_filt requested amount of standard ID filter rules (0-128), values greater than 128 are interpreted as 128.
+ * @param [in] ext_filt requested amount of extended ID filter rules (0-64), values greater than 128 are interpreted as 64.
  */
 void fdcan_init_filter(uint32_t canport, uint8_t std_filt, uint8_t ext_filt)
 {
@@ -304,21 +302,24 @@ void fdcan_init_filter(uint32_t canport, uint8_t std_filt, uint8_t ext_filt)
 
 	int can_id = FDCAN_BLOCK_ID(canport);
 
+	uint8_t stdFilt = std_filt > 128 ? 128 : std_filt;
+	uint8_t extFilt = ext_filt > 64 ? 64 : ext_filt;
+
 	int lfsofs = 0;
 	int lfeofs = 0;
-	int lfssize = std_filt * sizeof(struct fdcan_standard_filter);
-	int lfesize = ext_filt * sizeof(struct fdcan_extended_filter);
+	int lfssize = stdFilt * sizeof(struct fdcan_standard_filter);
+	int lfesize = extFilt * sizeof(struct fdcan_extended_filter);
 
 	if (can_id == 0) {
 		lfsofs = 0;
 		lfeofs = lfssize;
 	} else {
-		lfsofs = CAN_MSG_BASE + CAN_MSG_SIZE - lfssize;
+		lfsofs = CAN_MSG_SIZE - lfssize;
 		lfeofs = lfsofs - lfesize;
 	}
 
-	fdcan_init_std_filter_ram(canport, lfsofs, 28);
-	fdcan_init_ext_filter_ram(canport, lfeofs, 8);
+	fdcan_init_std_filter_ram(canport, lfsofs, stdFilt);
+	fdcan_init_ext_filter_ram(canport, lfeofs, extFilt);
 
 	lfssa = fdcan_get_flssa_addr(canport);
 	lfesa = fdcan_get_flesa_addr(canport);
@@ -326,14 +327,14 @@ void fdcan_init_filter(uint32_t canport, uint8_t std_filt, uint8_t ext_filt)
 	/* Only perform initialization of message RAM if there are
 	 * any filters required
 	 */
-	if (std_filt > 0) {
-		for (int q = 0; q < 28; ++q) {
+	if (stdFilt > 0) {
+		for (int q = 0; q < stdFilt; ++q) {
 			lfssa[q].type_id1_conf_id2 = 0;
 		}
 	}
 
-	if (ext_filt > 0) {
-		for (int q = 0; q < 8; ++q) {
+	if (extFilt > 0) {
+		for (int q = 0; q < extFilt; ++q) {
 			lfesa[q].conf_id1 = 0;
 			lfesa[q].type_id2 = 0;
 		}
@@ -410,7 +411,7 @@ int fdcan_start(uint32_t canport, uint32_t timeout)
 			fdcan_init_tx_event_ram(canport,
 					FDCAN_RXFIFO_OFFSET(canport, 1) + fifo1_size, 3);
 			fdcan_init_tx_buffer_ram(canport,
-					FDCAN_TXEVT_OFFSET(canport) + txevt_size, 3);
+					FDCAN_TXEVT_OFFSET(canport) + txevt_size, 3, 0);
 		} else {
 			/* LFESA might be uninitialized. In such case
 			 * we forge it's address at the end of MSG RAM
@@ -432,7 +433,7 @@ int fdcan_start(uint32_t canport, uint32_t timeout)
 			fdcan_init_tx_event_ram(canport,
 					FDCAN_RXFIFO_OFFSET(canport, 1) - txevt_size, 3);
 			fdcan_init_tx_buffer_ram(canport,
-					FDCAN_TXEVT_OFFSET(canport) - txbuf_size, 3);
+					FDCAN_TXEVT_OFFSET(canport) - txbuf_size, 3, 0);
 		}
 
 	}
@@ -468,4 +469,24 @@ void fdcan_set_fifo_locked_mode(uint32_t canport, bool locked)
 	}
 }
 
+/** Return ID of next free Tx buffer.
+ *
+ * Examines transmit buffer allocation in message RAM
+ * and returns ID of buffer, which is free.
+ *
+ * @param [in] canport FDCAN block base address. See @ref fdcan_block.
+ * @returns Non-negative number ID of Tx buffer which is free,
+ * or FDCAN_E_BUSY if no Tx buffer is available
+ */
+int fdcan_get_free_txbuf(uint32_t canport)
+{
+	uint8_t size = (FDCAN_TXBC(canport) >> FDCAN_TXBC_NDTB_SHIFT) & FDCAN_TXBC_NDTB_MASK;
+
+	for (uint8_t i = 0; i < size; i++) {
+		if ((FDCAN_TXBRP(canport) & 1 << i) == 0) {
+			return i;
+		}
+	}
+	return FDCAN_E_BUSY;
+}
 /**@}*/

@@ -98,6 +98,10 @@ LGPL License Terms @ref lgpl_license
 #define FDCAN_TTCSM(can_base)			MMIO32(can_base + 0x0140)
 #define FDCAN_TTTS(can_base)			MMIO32(can_base + 0x0300)
 
+#define FDCAN_CCU_IE					MMIO32(CAN_CCU_BASE + 0x0014)
+#define FDCAN_CCU_IR					MMIO32(CAN_CCU_BASE + 0x0010)
+#define FDCAN_CCU_CWD					MMIO32(CAN_CCU_BASE + 0x000C)
+#define FDCAN_CCU_CSTAT					MMIO32(CAN_CCU_BASE + 0x0008)
 #define FDCAN_CCU_CCFG					MMIO32(CAN_CCU_BASE + 0x0004)
 #define FDCAN_CCU_CREL					MMIO32(CAN_CCU_BASE + 0x0000)
 
@@ -139,9 +143,15 @@ LGPL License Terms @ref lgpl_license
 #define FDCAN_TXBC_TFQS_MASK			0x3F
 #define FDCAN_TXBC_TFQS_SHIFT			24
 
-/** TBSA[7:0]: Transmit buffer start address */
+/** TBSA[13:0]: Transmit buffer start address */
 #define FDCAN_TXBC_TBSA_MASK			FDCAN_FXSA_MASK
 #define FDCAN_TXBC_TBSA_SHIFT			FDCAN_FXSA_SHIFT
+
+/** NDTB[5:0] Number of dedicated transmit buffers */
+#define FDCAN_TXBC_NDTB_SHIFT 			16
+#define FDCAN_TXBC_NDTB_MASK			0x3F
+
+#define FDCAN_TXBC_TFQM					(1 << 30)
 
 #define FDCAN_TXEFC_EFS_MASK			0x3F
 #define FDCAN_TXEFC_EFS_SHIFT			16
@@ -224,8 +234,6 @@ LGPL License Terms @ref lgpl_license
 #define FDCAN_CCU_CCFG_CDIV_SHIFT		16
 #define FDCAN_CCU_CCFG_CDIV_MASK		0xF
 
-
-
 #define FDCAN_LFSSA_OFFSET(can_base)	\
 	(FDCAN_SIDFC(can_base) & (FDCAN_SIDFC_FLSSA_MASK << FDCAN_SIDFC_FLSSA_SHIFT))
 
@@ -241,13 +249,143 @@ LGPL License Terms @ref lgpl_license
 #define FDCAN_TXEVT_OFFSET(can_base) \
 	(FDCAN_TXEFC(can_base) & (FDCAN_TXEFC_EFSA_MASK << FDCAN_TXEFC_EFSA_SHIFT))
 
+
+/** @defgroup fdcan_ir FDCAN interrupt register flags
+ * @{
+ */
+#define FDCAN_IR_RF0N					(1 << 0)
+#define FDCAN_IR_RF0W					(1 << 1)
+#define FDCAN_IR_RF0F					(1 << 2)
+#define FDCAN_IR_RF0L					(1 << 3)
+#define FDCAN_IR_RF1N					(1 << 4)
+#define FDCAN_IR_RF1W					(1 << 5)
+#define FDCAN_IR_RF1F					(1 << 6)
+#define FDCAN_IR_RF1L					(1 << 7)
+#define FDCAN_IR_HPM					(1 << 8)
+#define FDCAN_IR_TC						(1 << 9)
+#define FDCAN_IR_TCF					(1 << 10)
+#define FDCAN_IR_TFE					(1 << 11)
+#define FDCAN_IR_TEFN					(1 << 12)
+#define FDCAN_IR_TEFW					(1 << 13)
+#define FDCAN_IR_TEFF					(1 << 14)
+#define FDCAN_IR_TEFL					(1 << 15)
+#define FDCAN_IR_TSW					(1 << 16)
+#define FDCAN_IR_MRAF					(1 << 17)
+#define FDCAN_IR_TOO					(1 << 18)
+#define FDCAN_IR_DRX					(1 << 19)
+
+#define FDCAN_IR_ELO					(1 << 22)
+#define FDCAN_IR_EP						(1 << 23)
+#define FDCAN_IR_EW						(1 << 24)
+#define FDCAN_IR_BO						(1 << 25)
+#define FDCAN_IR_WDI					(1 << 26)
+#define FDCAN_IR_PEA					(1 << 27)
+#define FDCAN_IR_PED					(1 << 28)
+#define FDCAN_IR_ARA					(1 << 29)
+/**@}*/
+
+/** @defgroup fdcan_ie FDCAN interrupt enable flags
+ * @{
+ */
+#define FDCAN_IE_RF0NE					(1 << 0)
+#define FDCAN_IE_RF0WE					(1 << 1)
+#define FDCAN_IE_RF0FE					(1 << 2)
+#define FDCAN_IE_RF0LE					(1 << 3)
+#define FDCAN_IE_RF1NE					(1 << 4)
+#define FDCAN_IE_RF1WE					(1 << 5)
+#define FDCAN_IE_RF1FE					(1 << 6)
+#define FDCAN_IE_RF1LE					(1 << 7)
+#define FDCAN_IE_HPME					(1 << 8)
+#define FDCAN_IE_TCE					(1 << 9)
+#define FDCAN_IE_TCFE					(1 << 10)
+#define FDCAN_IE_TFEE					(1 << 11)
+#define FDCAN_IE_TEFNE					(1 << 12)
+#define FDCAN_IE_TEFWE					(1 << 13)
+#define FDCAN_IE_TEFFE					(1 << 14)
+#define FDCAN_IE_TEFLE					(1 << 15)
+#define FDCAN_IE_TSWE					(1 << 16)
+#define FDCAN_IE_MRAFE					(1 << 17)
+#define FDCAN_IE_TOOE					(1 << 18)
+#define FDCAN_IE_DRXE					(1 << 19)
+
+#define FDCAN_IE_ELOE					(1 << 22)
+#define FDCAN_IE_EPE					(1 << 23)
+#define FDCAN_IE_EWE					(1 << 24)
+#define FDCAN_IE_BOE					(1 << 25)
+#define FDCAN_IE_WDIE					(1 << 26)
+#define FDCAN_IE_PEAE					(1 << 27)
+#define FDCAN_IE_PEDE					(1 << 28)
+#define FDCAN_IE_ARAE					(1 << 29)
+
+ /**@}*/
+
+/** @defgroup fdcan_ils FDCAN_ILS interrupt line select flags
+ * @{
+ */
+#define FDCAN_ILS_RF0NL					(1 << 0)
+#define FDCAN_ILS_RF0WL					(1 << 1)
+#define FDCAN_ILS_RF0FL					(1 << 2)
+#define FDCAN_ILS_RF0LL					(1 << 3)
+#define FDCAN_ILS_RF1NL					(1 << 4)
+#define FDCAN_ILS_RF1WL					(1 << 5)
+#define FDCAN_ILS_RF1FL					(1 << 6)
+#define FDCAN_ILS_RF1LL					(1 << 7)
+#define FDCAN_ILS_HPML					(1 << 8)
+#define FDCAN_ILS_TCL					(1 << 9)
+#define FDCAN_ILS_TCFL					(1 << 10)
+#define FDCAN_ILS_TFEL					(1 << 11)
+#define FDCAN_ILS_TEFNL					(1 << 12)
+#define FDCAN_ILS_TEFWL					(1 << 13)
+#define FDCAN_ILS_TEFFL					(1 << 14)
+#define FDCAN_ILS_TEFLL					(1 << 15)
+#define FDCAN_ILS_TSWL					(1 << 16)
+#define FDCAN_ILS_MRAFL					(1 << 17)
+#define FDCAN_ILS_TOOL					(1 << 18)
+#define FDCAN_ILS_DRXL					(1 << 19)
+
+#define FDCAN_ILS_ELOL					(1 << 22)
+#define FDCAN_ILS_EPL					(1 << 23)
+#define FDCAN_ILS_EWL					(1 << 24)
+#define FDCAN_ILS_BOL					(1 << 25)
+#define FDCAN_ILS_WDIL					(1 << 26)
+#define FDCAN_ILS_PEAL					(1 << 27)
+#define FDCAN_ILS_PEDL					(1 << 28)
+#define FDCAN_ILS_ARAL					(1 << 29)
+/**@}*/
+
+/** BIDX[2:0]: Buffer index */
+#define FDCAN_HPMS_BIDX_SHIFT			0
+#define FDCAN_HPMS_BIDX_MASK			0x3F
+
+/** MSI[1:0]: Message storage indicator */
+#define FDCAN_HPMS_MSI_SHIFT			6
+#define FDCAN_HPMS_MSI_MASK				0x3
+
+/** FIDX[4:0]: Filter index */
+#define FDCAN_HPMS_FIDX_SHIFT			8
+#define FDCAN_HPMS_FIDX_MASK			0x7F
+
+#define FDCAN_HPMS_FLS					(1 << 15)
+
+/** EFAI[1:0]: Event FIFO acknowledge index */
+#define FDCAN_TXEFA_EFAI_SHIFT			0
+#define FDCAN_TXEFA_EFAI_MASK			0x1F
+
+/** fdcan_standard_filter  */
+#define FDCAN_SFID2_SHIFT				0
+#define FDCAN_SFID2_MASK				0xFFFF
+
+
+/** FDCAN extended message ID filter element, Store into Rx buffer, configuration of EFT[1:0] ignored */
+#define FDCAN_EFEC_RX_BUFFER			0x7
+
 BEGIN_DECLS
 
 void fdcan_init_std_filter_ram(uint32_t canport, uint32_t flssa, uint8_t lss);
 void fdcan_init_ext_filter_ram(uint32_t canport, uint32_t flesa, uint8_t lse);
 void fdcan_init_fifo_ram(uint32_t canport, unsigned fifo_id, uint32_t fxsa, uint8_t fxs);
 void fdcan_init_tx_event_ram(uint32_t canport, uint32_t tesa, uint8_t tes);
-void fdcan_init_tx_buffer_ram(uint32_t canport, uint32_t tbsa, uint8_t tbs);
+void fdcan_init_tx_buffer_ram(uint32_t canport, uint16_t tbsa, uint8_t ndtb, uint8_t tfqs);
 int fdcan_set_rx_element_size(uint32_t canport, uint8_t rxbuf, uint8_t rxfifo0, uint8_t rxfifo1);
 int fdcan_set_tx_element_size(uint32_t canport, uint8_t txbuf);
 
