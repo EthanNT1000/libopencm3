@@ -60,7 +60,7 @@ void flash_lock(uint32_t bank)
  */
 void flash_clear_eop_flag(uint32_t bank)
 {
-	FLASH_SR(bank) |= FLASH_SR_EOP;
+	FLASH_CCR(bank) |= FLASH_CCR_CLR_EOP;
 }
 
 /**
