@@ -89,12 +89,6 @@ void __attribute__ ((weak)) reset_handler(void)
 		(*fp)();
 	}
 
-	__asm volatile (
-        "ldr r0, =_stack\n"
-        "msr msp, r0\n"
-        "isb\n"
-    );
-
 	/* Call the application's entry point. */
 	(void)main();
 
