@@ -63,6 +63,12 @@ typedef struct {
 
 /* Common symbols exported by the linker script(s): */
 extern unsigned _data_loadaddr, _data, _edata, _ebss, _stack;
+#ifdef STM32H7
+extern unsigned _axi_sram_loadaddr, _saxi_sram, _eaxi_sram;
+extern unsigned _d2_sram_loadaddr, _sd2_sram, _ed2_sram;
+extern unsigned _d3_sram_loadaddr, _sd3_sram, _ed3_sram;
+extern unsigned _backup_sram_loadaddr, _sbackup_sram, _ebackup_sram;
+#endif
 extern vector_table_t vector_table;
 
 #endif

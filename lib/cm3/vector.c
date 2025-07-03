@@ -64,11 +64,29 @@ void __attribute__ ((weak)) reset_handler(void)
 	volatile unsigned *src, *dest;
 	funcp_t *fp;
 
+#ifdef STM32H7
+#define X_RAM_INITIAL_LIST\
+	X(_data_loadaddr, _data, _edata)\
+	X(_axi_sram_loadaddr, _saxi_sram, _eaxi_sram)\
+	X(_d2_sram_loadaddr, _sd2_sram, _ed2_sram)\
+	X(_d3_sram_loadaddr, _sd3_sram, _ed3_sram)\
+	X(_backup_sram_loadaddr, _sbackup_sram, _ebackup_sram)
+
+#define X(SRC, S_DEST, E_DEST)\
+	for (src = &SRC, dest = &S_DEST;\
+		dest < &E_DEST;\
+		src++, dest++) {\
+		*dest = *src;\
+	}
+	X_RAM_INITIAL_LIST
+#undef X
+#else
 	for (src = &_data_loadaddr, dest = &_data;
 		dest < &_edata;
 		src++, dest++) {
 		*dest = *src;
 	}
+#endif
 
 	while (dest < &_ebss) {
 		*dest++ = 0;
